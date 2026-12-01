@@ -20,8 +20,8 @@ export const emptyPlatformSettings = (): PlatformSettings => ({
   shipping_duration_text: "",
   free_shipping: true,
   shipping_fee: "",
-  cod: true,
-  sham_cash: false,
+  cod: false,
+  sham_cash: true,
   electronic: false,
 });
 
@@ -41,14 +41,13 @@ export const platformSettingsFromProduct = (p: any): PlatformSettings => ({
   shipping_duration_text: p?.shipping_duration_text ?? "",
   free_shipping: p?.platform_free_shipping ?? true,
   shipping_fee: p?.platform_shipping_fee != null && Number(p.platform_shipping_fee) > 0 ? String(p.platform_shipping_fee) : "",
-  cod: p?.platform_cod_enabled ?? true,
-  sham_cash: p?.platform_sham_cash_enabled ?? false,
-  electronic: p?.platform_electronic_payment_enabled ?? false,
+  cod: false,
+  sham_cash: true,
+  electronic: false,
 });
 
 /** Arabic error for invalid settings, or null when they can be saved. */
 export const validatePlatformSettings = (v: PlatformSettings): string | null => {
-  if (!v.cod && !v.sham_cash && !v.electronic) return "يجب تفعيل طريقة دفع واحدة على الأقل لهذا المنتج";
   if (!v.free_shipping && parseShippingFee(v.shipping_fee) <= 0) return "يرجى إدخال قيمة الشحن للمنتج";
   if (v.shipping_duration_text.trim().length > 80) return "مدة الشحن يجب ألا تتجاوز 80 حرفًا";
   if (v.sku.trim().length > 100) return "رمز المنتج (SKU) طويل جدًا";
@@ -65,9 +64,10 @@ export const platformProductColumns = (v: PlatformSettings) => {
     shipping_duration_text: v.shipping_duration_text.trim() || null,
     platform_free_shipping: v.free_shipping,
     platform_shipping_fee: fee,
-    platform_cod_enabled: v.cod,
-    platform_sham_cash_enabled: v.sham_cash,
-    platform_electronic_payment_enabled: v.electronic,
+    // Platform-owned products are paid with Sham Cash only.
+    platform_cod_enabled: false,
+    platform_sham_cash_enabled: true,
+    platform_electronic_payment_enabled: false,
     shipping_mode: v.free_shipping ? ("free" as const) : ("fixed" as const),
     shipping_cost: fee,
   };

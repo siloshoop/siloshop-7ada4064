@@ -70,18 +70,9 @@ const PlatformProductSettingsFields = ({ value, onChange, currency }: Props) => 
         </div>
       )}
 
-      <div className="space-y-2 pt-1">
-        <Label>طرق الدفع المتاحة لهذا المنتج</Label>
-        {([
-          ["cod", "الدفع عند الاستلام"],
-          ["sham_cash", "شام كاش"],
-          ["electronic", "الدفع الإلكتروني"],
-        ] as const).map(([key, label]) => (
-          <div key={key} className="flex items-center justify-between gap-3">
-            <span className="text-sm">{label}</span>
-            <Switch aria-label={label} checked={value[key]} onCheckedChange={(c) => set({ [key]: c } as Partial<PlatformSettings>)} />
-          </div>
-        ))}
+      <div className="space-y-1 rounded-md bg-muted/50 p-3 pt-2">
+        <Label>طريقة الدفع</Label>
+        <p className="text-sm">شام كاش فقط — منتجات المنصة تُدفع عبر شام كاش حصريًا.</p>
       </div>
     </div>
   );

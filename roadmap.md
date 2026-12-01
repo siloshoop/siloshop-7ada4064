@@ -2,9 +2,12 @@
 
 ## Uploaded complete platform requirements
 - [ ] Governorate coverage and per-governorate free/paid shipping for seller and owner product forms, with server-calculated checkout costs.
-- [ ] Platform products use shared full product forms and exclusively Sham Cash without affecting sellers; activation waits for verified receiving-account configuration.
+- [x] Platform products are Sham Cash only (form, saved data and checkout); seller products unchanged.
+- [ ] Sham Cash receiving account number (blocked: user answered «شام كاش» without the account number).
 - [ ] Verify multiple product images, unique store names, expanded linked categories, full colors and subcategory fields.
-- [ ] Prevent accidental product-form dismissal; verify saved dimensions and editable custom features on add/edit/detail.
+- [x] At least two product images required when publishing a new product; image crop window no longer closes on outside tap.
+- [ ] Per-governorate free/paid shipping prices (not started; needs checkout price rule change).
+- [ ] Verify saved dimensions and editable custom features on add/edit/detail.
 - [ ] Run focused rules tests and browser flows; physical Android testing requires a device and new build; do not publish or mutate customer records.
 
 ## Phone social-link recheck and product Telegram sharing

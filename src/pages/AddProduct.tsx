@@ -219,6 +219,11 @@ const AddProduct = ({ platform = false }: AddProductProps) => {
       return;
     }
 
+    if (!asDraft && selectedFiles.length < 2) {
+      toast({ title: "صور المنتج", description: "يرجى رفع صورتين حقيقيتين على الأقل للمنتج من زوايا مختلفة", variant: "destructive" });
+      return;
+    }
+
     setLoading(true);
     try {
       const parsed = productNumbersSchema.safeParse({
@@ -565,7 +570,7 @@ const AddProduct = ({ platform = false }: AddProductProps) => {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="image">صور المنتج * (حتى 5 صور)</Label>
+                      <Label htmlFor="image">صور المنتج * (صورتان على الأقل، حتى 5 صور)</Label>
                       <div className="space-y-4">
                         <Input
                           id="image"

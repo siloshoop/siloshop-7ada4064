@@ -164,7 +164,7 @@ const ImageCropDialog = ({ file, kind, onDone }: Props) => {
 
   return (
     <Dialog open={!!file} onOpenChange={(o) => { if (!o && !working) onDone(null); }}>
-      <DialogContent dir="rtl" className="max-h-[90dvh] w-[calc(100vw-1.5rem)] max-w-2xl overflow-y-auto">
+      <DialogContent dir="rtl" onPointerDownOutside={(e) => e.preventDefault()} onInteractOutside={(e) => e.preventDefault()} className="max-h-[90dvh] w-[calc(100vw-1.5rem)] max-w-2xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>قص ومعاينة {preset.label}</DialogTitle>
           <DialogDescription>

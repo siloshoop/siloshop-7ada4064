@@ -1580,6 +1580,7 @@ export type Database = {
       }
       notifications: {
         Row: {
+          broadcast_id: string | null
           created_at: string
           id: string
           is_read: boolean
@@ -1592,6 +1593,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          broadcast_id?: string | null
           created_at?: string
           id?: string
           is_read?: boolean
@@ -1604,6 +1606,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          broadcast_id?: string | null
           created_at?: string
           id?: string
           is_read?: boolean
@@ -4768,6 +4771,19 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_notification_receipts: {
+        Args: { _limit?: number }
+        Returns: {
+          broadcast_id: string
+          created_at: string
+          message: string
+          opened: number
+          pushed: number
+          recipients: number
+          title: string
+          type: string
+        }[]
+      }
       admin_order_items_tracking: {
         Args: { _order_id: string }
         Returns: {
@@ -4871,6 +4887,16 @@ export type Database = {
       admin_search_staff_by_email: {
         Args: { p_query: string }
         Returns: string[]
+      }
+      admin_send_notification: {
+        Args: {
+          _message: string
+          _related_id?: string
+          _title: string
+          _type: string
+          _user_ids: string[]
+        }
+        Returns: string
       }
       admin_set_account_type: {
         Args: {

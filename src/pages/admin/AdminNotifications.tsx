@@ -13,7 +13,7 @@ import { Loader2, Send, Bell } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { ar } from "date-fns/locale";
 
-type Audience = "customers" | "vendors" | "all";
+type Audience = "customers" | "vendors" | "all" | "single";
 
 interface RecipientRow {
   id: string;
@@ -22,25 +22,31 @@ interface RecipientRow {
 }
 
 interface SentRow {
-  id: string;
+  broadcast_id: string;
   title: string;
   message: string;
   created_at: string;
   type: string;
+  recipients: number;
+  opened: number;
 }
+
+interface OrderOption { id: string; order_number: string | null; created_at: string; status: string | null }
 
 const AUDIENCES: { value: Audience; label: string }[] = [
   { value: "customers", label: "جميع المشترين" },
   { value: "vendors", label: "جميع البائعين" },
   { value: "all", label: "جميع المستخدمين" },
+  { value: "single", label: "عميل محدد" },
 ];
 
-type Kind = "admin" | "promotion";
+type Kind = "admin" | "promotion" | "order";
 
 // «إعلان مهم» reaches everyone; «عرض أو كوبون» respects each user's «العروض والتخفيضات» switch for phone alerts.
 const KINDS: { value: Kind; label: string }[] = [
   { value: "admin", label: "إعلان مهم من SiloShop" },
   { value: "promotion", label: "عرض أو كوبون أو تخفيض" },
+  { value: "order", label: "تحديث طلب (لعميل محدد)" },
 ];
 
 const AdminNotifications = () => {
@@ -53,18 +59,16 @@ const AdminNotifications = () => {
   const [recent, setRecent] = useState<SentRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
-  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [customerQuery, setCustomerQuery] = useState("");
+  const [customerId, setCustomerId] = useState("");
+  const [orders, setOrders] = useState<OrderOption[]>([]);
+  const [orderId, setOrderId] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
     const [{ data: profiles }, { data: sent }] = await Promise.all([
       supabase.from("profiles").select("id, full_name, role").limit(5000),
-      supabase
-        .from("notifications")
-        .select("id, title, message, created_at, type")
-        .in("type", ["admin", "promotion"])
-        .order("created_at", { ascending: false })
-        .limit(20),
+      supabase.rpc("admin_notification_receipts", { _limit: 20 }),
     ]);
     setRecipients((profiles ?? []) as RecipientRow[]);
     setRecent((sent ?? []) as SentRow[]);
@@ -75,7 +79,32 @@ const AdminNotifications = () => {
     void load();
   }, [load]);
 
+  useEffect(() => {
+    if (kind === "order") setAudience("single");
+  }, [kind]);
+
+  useEffect(() => {
+    setOrderId("");
+    setOrders([]);
+    if (!customerId || kind !== "order") return;
+    void supabase
+      .from("orders")
+      .select("id, order_number, created_at, status")
+      .eq("customer_id", customerId)
+      .is("parent_order_id", null)
+      .order("created_at", { ascending: false })
+      .limit(30)
+      .then(({ data }) => setOrders((data ?? []) as OrderOption[]));
+  }, [customerId, kind]);
+
+  const customerMatches = useMemo(() => {
+    const q = customerQuery.trim();
+    if (!q) return [];
+    return recipients.filter((r) => (r.full_name ?? "").includes(q)).slice(0, 8);
+  }, [recipients, customerQuery]);
+
   const targets = useMemo(() => {
+    if (audience === "single") return recipients.filter((r) => r.id === customerId);
     if (audience === "all") return recipients;
     return recipients.filter((r) =>
       audience === "customers" ? r.role === "customer" : r.role === "vendor",
@@ -91,44 +120,25 @@ const AdminNotifications = () => {
       toast({ title: "لا يوجد مستلمون", variant: "destructive" });
       return;
     }
-    setSending(true);
-    setProgress({ done: 0, total: targets.length });
-    let failed = 0;
-    const batchSize = 20;
-    for (let i = 0; i < targets.length; i += batchSize) {
-      const batch = targets.slice(i, i + batchSize);
-      const results = await Promise.allSettled(
-        batch.map((t) =>
-          supabase.rpc("send_notification", {
-            _target_user_id: t.id,
-            _title: title.trim(),
-            _message: message.trim(),
-            _type: kind,
-          }),
-        ),
-      );
-      failed += results.filter(
-        (r) => r.status === "rejected" || (r.status === "fulfilled" && r.value.error),
-      ).length;
-      setProgress({ done: Math.min(i + batchSize, targets.length), total: targets.length });
-    }
-    setSending(false);
-    setProgress(null);
-    if (failed === targets.length) {
-      toast({ title: "تعذر إرسال الإشعارات", variant: "destructive" });
+    if (kind === "order" && !orderId) {
+      toast({ title: "اختر الطلب", variant: "destructive" });
       return;
     }
-    toast({
-      title: "تم الإرسال",
-      description: `${targets.length - failed} إشعار تم إرساله${failed ? ` · فشل ${failed}` : ""}`,
+    setSending(true);
+    const { error } = await supabase.rpc("admin_send_notification", {
+      _user_ids: targets.map((t) => t.id),
+      _title: title.trim(),
+      _message: message.trim(),
+      _type: kind,
+      _related_id: kind === "order" ? orderId : null,
     });
-    void logAdminAction("broadcast_notification_sent", {
-      audience,
-      kind,
-      recipients: targets.length,
-      failed,
-      title: title.trim(),
-    });
+    setSending(false);
+    if (error) {
+      toast({ title: "تعذر إرسال الإشعار", description: error.message.includes("ORDER_NOT_FOR_CUSTOMER") ? "هذا الطلب لا يخص العميل المختار" : undefined, variant: "destructive" });
+      return;
+    }
+    toast({ title: "تم الإرسال", description: `أُرسل إلى ${targets.length} مستخدم` });
+    void logAdminAction("broadcast_notification_sent", { audience, kind, recipients: targets.length, title: title.trim() });
     setTitle("");
     setMessage("");
     void load();
@@ -163,6 +173,30 @@ const AdminNotifications = () => {
                 ))}
               </SelectContent>
             </Select>
+            {audience === "single" && (
+              <div className="space-y-2">
+                <Input value={customerQuery} onChange={(e) => setCustomerQuery(e.target.value)} placeholder="ابحث باسم العميل" aria-label="ابحث باسم العميل" />
+                {customerMatches.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {customerMatches.map((c) => (
+                      <Button key={c.id} type="button" size="sm" variant={c.id === customerId ? "default" : "outline"} onClick={() => setCustomerId(c.id)}>
+                        {c.full_name}
+                      </Button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+            {kind === "order" && customerId && (
+              <Select value={orderId} onValueChange={setOrderId}>
+                <SelectTrigger aria-label="الطلب"><SelectValue placeholder={orders.length ? "اختر الطلب" : "لا توجد طلبات لهذا العميل"} /></SelectTrigger>
+                <SelectContent>
+                  {orders.map((o) => (
+                    <SelectItem key={o.id} value={o.id}>{o.order_number ?? o.id.slice(0, 8)}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
             <p className="text-xs text-muted-foreground">
               عدد المستلمين: {loading ? "..." : targets.length}
             </p>
@@ -179,11 +213,6 @@ const AdminNotifications = () => {
               maxLength={500}
               rows={4}
             />
-            {progress && (
-              <p className="text-xs text-muted-foreground">
-                جارٍ الإرسال {progress.done} / {progress.total}
-              </p>
-            )}
             <Button onClick={send} disabled={sending || loading} className="w-full">
               {sending ? (
                 <Loader2 className="me-2 h-4 w-4 animate-spin" />
@@ -197,7 +226,7 @@ const AdminNotifications = () => {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">آخر الإشعارات الإدارية</CardTitle>
+            <CardTitle className="text-base">آخر الإشعارات وتأكيد الاستلام</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             {loading ? (
@@ -208,7 +237,7 @@ const AdminNotifications = () => {
               <p className="py-6 text-center text-sm text-muted-foreground">لا توجد إشعارات بعد</p>
             ) : (
               recent.map((n) => (
-                <div key={n.id} className="rounded-md border p-3">
+                <div key={n.broadcast_id} className="rounded-md border p-3">
                   <div className="flex items-center justify-between gap-2">
                     <p className="truncate font-medium">{n.title}</p>
                     <Badge variant="secondary" className="shrink-0 text-[0.625rem]">
@@ -216,6 +245,11 @@ const AdminNotifications = () => {
                     </Badge>
                   </div>
                   <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{n.message}</p>
+                  <div className="mt-2 flex flex-wrap gap-2 text-xs">
+                    <Badge variant="outline">{KINDS.find((k) => k.value === n.type)?.label ?? n.type}</Badge>
+                    <Badge variant="outline">وصل إلى {Number(n.recipients)}</Badge>
+                    <Badge variant="outline">فتحه {Number(n.opened)} من {Number(n.recipients)}</Badge>
+                  </div>
                 </div>
               ))
             )}

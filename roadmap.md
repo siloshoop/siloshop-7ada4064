@@ -1,5 +1,12 @@
 # Production readiness audit
 
+## New, Used and Wholesale sections
+- [ ] Add non-destructive listing classification, used condition and governorate location; share seller/owner create/edit/detail/order workflows.
+- [ ] Save wholesale unit price, minimum and quantity-tier prices; enforce and quote server-side.
+- [ ] Separate public browsing/search with category, recursive subcategory, price and governorate filters; preserve existing New listings.
+- [ ] Expand missing major categories/subcategories and secure recursive owner category management with safe deletion.
+- [ ] Run pricing, ownership, quantity and tree tests plus browser verification; do not publish or mutate existing customer products.
+
 ## Uploaded complete platform requirements
 - [ ] Governorate coverage and per-governorate free/paid shipping for seller and owner product forms, with server-calculated checkout costs.
 - [x] Platform products are Sham Cash only (form, saved data and checkout); seller products unchanged.

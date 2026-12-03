@@ -1707,9 +1707,11 @@ export type Database = {
           deal_id: string | null
           discount_amount: number
           id: string
+          listing_section: string | null
           order_id: string
           original_price: number | null
           price: number
+          product_condition: string | null
           product_id: string
           product_image: string | null
           product_name: string | null
@@ -1739,9 +1741,11 @@ export type Database = {
           deal_id?: string | null
           discount_amount?: number
           id?: string
+          listing_section?: string | null
           order_id: string
           original_price?: number | null
           price: number
+          product_condition?: string | null
           product_id: string
           product_image?: string | null
           product_name?: string | null
@@ -1770,9 +1774,11 @@ export type Database = {
           deal_id?: string | null
           discount_amount?: number
           id?: string
+          listing_section?: string | null
           order_id?: string
           original_price?: number | null
           price?: number
+          product_condition?: string | null
           product_id?: string
           product_image?: string | null
           product_name?: string | null
@@ -2769,6 +2775,8 @@ export type Database = {
           is_recommended: boolean
           is_trending: boolean
           length_cm: number | null
+          listing_governorate: string | null
+          listing_section: string
           max_order_quantity: number | null
           min_order_quantity: number
           moderated_at: string | null
@@ -2786,6 +2794,7 @@ export type Database = {
           platform_shipping_fee: number
           pre_archive_status: string | null
           price: number
+          product_condition: string
           product_type: string
           purchase_enabled: boolean
           return_policy: string | null
@@ -2815,6 +2824,8 @@ export type Database = {
           views_count: number
           warranty: string | null
           weight: number | null
+          wholesale_tiers: NonNullable<Json>
+          wholesale_unit_price: number | null
           width_cm: number | null
         }
         ComputedFields: never
@@ -2843,6 +2854,8 @@ export type Database = {
           is_recommended?: boolean
           is_trending?: boolean
           length_cm?: number | null
+          listing_governorate?: string | null
+          listing_section?: string
           max_order_quantity?: number | null
           min_order_quantity?: number
           moderated_at?: string | null
@@ -2860,6 +2873,7 @@ export type Database = {
           platform_shipping_fee?: number
           pre_archive_status?: string | null
           price: number
+          product_condition?: string
           product_type?: string
           purchase_enabled?: boolean
           return_policy?: string | null
@@ -2889,6 +2903,8 @@ export type Database = {
           views_count?: number
           warranty?: string | null
           weight?: number | null
+          wholesale_tiers?: NonNullable<Json>
+          wholesale_unit_price?: number | null
           width_cm?: number | null
         }
         Update: {
@@ -2916,6 +2932,8 @@ export type Database = {
           is_recommended?: boolean
           is_trending?: boolean
           length_cm?: number | null
+          listing_governorate?: string | null
+          listing_section?: string
           max_order_quantity?: number | null
           min_order_quantity?: number
           moderated_at?: string | null
@@ -2933,6 +2951,7 @@ export type Database = {
           platform_shipping_fee?: number
           pre_archive_status?: string | null
           price?: number
+          product_condition?: string
           product_type?: string
           purchase_enabled?: boolean
           return_policy?: string | null
@@ -2962,6 +2981,8 @@ export type Database = {
           views_count?: number
           warranty?: string | null
           weight?: number | null
+          wholesale_tiers?: NonNullable<Json>
+          wholesale_unit_price?: number | null
           width_cm?: number | null
         }
         Relationships: [
@@ -5552,6 +5573,14 @@ export type Database = {
           error: string
           id: string
           vendor_id: string
+        }[]
+      }
+      quote_listing_price: {
+        Args: { _product_id: string; _quantity: number; _variant_id?: string }
+        Returns: {
+          currency: string
+          line_total: number
+          unit_price: number
         }[]
       }
       reactivate_seller: { Args: { _user_id: string }; Returns: undefined }

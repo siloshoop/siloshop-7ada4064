@@ -533,6 +533,13 @@
       "when": 1796103079905,
       "tag": "0075_admin_notification_campaigns_receipts",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1796274878206,
+      "tag": "0076_new_used_wholesale_listings",
+      "breakpoints": true
     }
   ]
 }

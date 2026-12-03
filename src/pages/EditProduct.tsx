@@ -1,3 +1,5 @@
+import ListingFieldsEditor from "@/components/product/ListingFieldsEditor";
+import { emptyListingFields, listingColumns, listingFromProduct } from "@/lib/listingSections";
 import { flattenSubcategoryTree } from "@/lib/categoryTree";
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -94,6 +96,7 @@ const EditProduct = ({ platform = false }: EditProductProps) => {
     seo_keywords: "",
   });
 
+  const [listing, setListing] = useState(emptyListingFields);
   const [featureRows, setFeatureRows] = useState<FeatureRow[]>([]);
   const [csz, setCsz] = useState<ColorsSizesValue>(emptyColorsSizes);
   const [platformSettings, setPlatformSettings] = useState<PlatformSettings>(emptyPlatformSettings);
@@ -165,6 +168,7 @@ const EditProduct = ({ platform = false }: EditProductProps) => {
               seo_keywords: p.seo_keywords || "",
             });
 
+            setListing(listingFromProduct(p));
             setFeatureRows(toFeatureRows(p.features));
             if (platform) setPlatformSettings(platformSettingsFromProduct(p));
             loadColorLinkIds(id).then(setColorLinks, () => setColorLinks([]));
@@ -376,6 +380,7 @@ const EditProduct = ({ platform = false }: EditProductProps) => {
       }
 
       const minQty = formData.min_order_quantity ? parseInt(formData.min_order_quantity, 10) : 1;
+      const listingData = listingColumns(listing, values.price, minQty);
       const maxQty = formData.max_order_quantity ? parseInt(formData.max_order_quantity, 10) : null;
       if (maxQty !== null && minQty !== null && maxQty < minQty) {
         toast({
@@ -410,6 +415,7 @@ const EditProduct = ({ platform = false }: EditProductProps) => {
       const { error } = await supabase
         .from("products")
         .update({
+          ...listingData,
           name: values.name,
           name_en: formData.name_en.trim() || null,
           description: formData.description,
@@ -553,6 +559,7 @@ const EditProduct = ({ platform = false }: EditProductProps) => {
                 <AccordionItem value="basic">
                   <AccordionTrigger>معلومات أساسية</AccordionTrigger>
                   <AccordionContent className="space-y-4">
+                    <ListingFieldsEditor value={listing} onChange={setListing} currency={formData.currency} />
                     <div className="space-y-2">
                       <Label htmlFor="name">اسم المنتج *</Label>
                       <Input
@@ -793,7 +800,7 @@ const EditProduct = ({ platform = false }: EditProductProps) => {
                   <AccordionContent className="space-y-4">
                      <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2">
                       <div className="space-y-2">
-                        <Label htmlFor="price">السعر *</Label>
+                        <Label htmlFor="price">{listing.listing_section === "wholesale" ? "سعر القطعة الفردي *" : "السعر *"}</Label>
                         <Input
                           id="price"
                           type="number"

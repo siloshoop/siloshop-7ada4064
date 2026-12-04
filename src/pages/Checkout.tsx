@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { quoteCoupon, couponErrorMessage, couponErrorFromMessage, saveAppliedCouponCode, loadAppliedCouponCode } from "@/lib/couponQuote";
 import { fetchActiveDeals, fetchQuantityTiers, tierPercent } from "@/lib/dealPricing";
+import { quoteListingPrice } from "@/lib/listingSections";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -228,7 +229,7 @@ const Checkout = () => {
           product_id,
           variant_id,
           variant:product_variants(id, attributes, price, discount_price, stock_quantity),
-          product:products(id, name, price, currency, image_url, stock_quantity, vendor_id, shipping_cost, shipping_mode, product_type, shipping_duration_text, platform_free_shipping, platform_shipping_fee, platform_cod_enabled, platform_sham_cash_enabled, platform_electronic_payment_enabled)
+          product:products(id, name, price, currency, image_url, stock_quantity, vendor_id, shipping_cost, shipping_mode, product_type, shipping_duration_text, platform_free_shipping, platform_shipping_fee, platform_cod_enabled, platform_sham_cash_enabled, platform_electronic_payment_enabled, listing_section)
         `)
         .eq("user_id", user.id);
 
@@ -251,13 +252,18 @@ const Checkout = () => {
       // Apply active deals and quantity tiers exactly like create_order does.
       const ids = rows.map((r: any) => r.product.id);
       const [deals, tiers] = await Promise.all([fetchActiveDeals(ids), fetchQuantityTiers(ids)]);
-      const priced = rows.map((r: any) => {
+      const pricedBase = rows.map((r: any) => {
         const d = deals[r.product.id] ?? 0;
         const t = tierPercent(tiers[r.product.id], r.quantity);
         if (!d && !t) return r;
         const price = Math.round(Number(r.product.price) * (1 - d / 100) * (1 - t / 100) * 100) / 100;
         return { ...r, product: { ...r.product, price } };
       });
+      const priced = await Promise.all(pricedBase.map(async (r: any) => {
+        if (r.product.listing_section !== "wholesale") return r;
+        const q = await quoteListingPrice(r.product.id, r.quantity, r.variant_id);
+        return { ...r, product: { ...r.product, price: q.unit_price } };
+      }));
       setCartItems(priced as any);
 
     } catch (error) {

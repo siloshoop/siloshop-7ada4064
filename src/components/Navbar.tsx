@@ -327,6 +327,9 @@ const Navbar = () => {
             >
               الرئيسية
             </NavLink>
+            <NavLink to="/search?section=new" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap">جديد</NavLink>
+            <NavLink to="/search?section=used" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap">مستعمل</NavLink>
+            <NavLink to="/search?section=wholesale" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap">جملة</NavLink>
             <NavLink
               to="/turkish-products"
               className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"

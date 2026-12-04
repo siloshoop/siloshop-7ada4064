@@ -15,6 +15,7 @@ import ShippingInfo from "@/components/product/ShippingInfo";
 import { paymentMethodsLabel, productPaymentMethods, usePlatformPaymentOptions } from "@/lib/productPaymentMethods";
 import ProductSpecs from "@/components/product/ProductSpecs";
 import ProductFeatures from "@/components/product/ProductFeatures";
+import ListingInfo from "@/components/product/ListingInfo";
 import { formatDimensions } from "@/lib/productFeatures";
 import ProductQuestions from "@/components/product/ProductQuestions";
 import FrequentlyBoughtTogether from "@/components/product/FrequentlyBoughtTogether";
@@ -586,6 +587,8 @@ const Product = ({ preview = false }: ProductPageProps) => {
                 )}
               </div>
             </div>
+
+            <ListingInfo product={product as any} quantity={quantity} variantId={selectedVariant?.id} />
 
             {/* Availability + shipping */}
             <div className="flex flex-wrap items-center gap-2 text-sm">

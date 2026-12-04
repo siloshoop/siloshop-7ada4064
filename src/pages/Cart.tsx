@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { quoteCoupon, couponErrorMessage, saveAppliedCouponCode, loadAppliedCouponCode } from "@/lib/couponQuote";
 import { fetchActiveDeals, applyDeal } from "@/lib/dealPricing";
+import { quoteListingPrice } from "@/lib/listingSections";
 import {
   COUPON_CURRENCY,
   currencyName,
@@ -49,6 +50,7 @@ interface CartItem {
     shipping_cost?: number;
     shipping_mode?: string | null;
     shipping_duration_text?: string | null;
+    listing_section?: string | null;
   };
 }
 
@@ -57,14 +59,24 @@ const CART_SELECT = `
   quantity,
   variant_id,
   variant:product_variants(id, attributes, price, discount_price, stock_quantity, is_active),
-  product:products(id, name, price, currency, image_url, stock_quantity, category_id, shipping_cost, shipping_mode, shipping_duration_text)
+  product:products(id, name, price, currency, image_url, stock_quantity, category_id, shipping_cost, shipping_mode, shipping_duration_text, listing_section)
 `;
 
 /** Applies active «عروض اليوم» deals so the cart charges the real deal price. */
 const withDeals = async (rows: CartItem[]): Promise<CartItem[]> => {
+  const quoted = await Promise.all(rows.map(async (r) => {
+    if (r.product?.listing_section !== "wholesale") return r;
+    try {
+      const q = await quoteListingPrice(r.product.id, r.quantity, r.variant_id);
+      return { ...r, product: { ...r.product, price: q.unit_price } };
+    } catch {
+      return r;
+    }
+  }));
+  rows = quoted;
   const deals = await fetchActiveDeals(rows.map((r) => r.product?.id).filter(Boolean) as string[]);
   return rows.map((r) =>
-    r.product && deals[r.product.id]
+    r.product && r.product.listing_section !== "wholesale" && deals[r.product.id]
       ? { ...r, product: { ...r.product, price: applyDeal(Number(r.product.price), deals[r.product.id]) } }
       : r,
   );
@@ -288,7 +300,8 @@ const Cart = () => {
 
   const calculateItemsWithDiscounts = (): CartItemWithDiscount[] => {
     return cartItems.map(item => {
-      const discount = getApplicableDiscount(item.product.id, item.quantity);
+      // Wholesale lines already carry the server price (tiers and deals included).
+      const discount = item.product.listing_section === "wholesale" ? 0 : getApplicableDiscount(item.product.id, item.quantity);
       const originalTotal = Number(item.product.price) * item.quantity;
       const discountAmount = (originalTotal * discount) / 100;
       const discountedTotal = originalTotal - discountAmount;

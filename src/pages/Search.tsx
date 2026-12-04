@@ -42,6 +42,10 @@ import {
 import { addRecentSearch } from "@/lib/searchHistory";
 import SyrianFlag from "@/components/SyrianFlag";
 import NativeAdBanner from "@/components/NativeAdBanner";
+import ListingSectionNav from "@/components/ListingSectionNav";
+import { listingSection, LISTING_SECTIONS } from "@/lib/listingSections";
+import { descendantSubcategoryIds, flattenSubcategoryTree } from "@/lib/categoryTree";
+import { SYRIAN_GOVERNORATES } from "@/lib/syrianGovernorates";
 
 interface Product {
   id: string;
@@ -71,6 +75,7 @@ interface Subcategory {
   id: string;
   name_ar: string;
   category_id: string;
+  parent_subcategory_id?: string | null;
 }
 
 interface Vendor {
@@ -104,6 +109,7 @@ interface Filters {
   maxDeliveryDays: number;
   /** Minimum discount percentage; 0 = any */
   minDiscount: number;
+  governorate: string;
 }
 
 const defaultFilters: Filters = {
@@ -124,6 +130,7 @@ const defaultFilters: Filters = {
   country: "",
   maxDeliveryDays: 0,
   minDiscount: 0,
+  governorate: "",
 };
 
 const DELIVERY_OPTIONS = [
@@ -195,6 +202,7 @@ const SearchPage = () => {
   const [salesCounts, setSalesCounts] = useState<Map<string, number>>(new Map());
   const urlSearchQuery = searchParams.get("q")?.trim() || "";
   const urlBrandId = searchParams.get("brand")?.trim() || "";
+  const section = listingSection(searchParams.get("section"));
   const [availableColors, setAvailableColors] = useState<string[]>([]);
   const [availableSizes, setAvailableSizes] = useState<string[]>([]);
 
@@ -241,7 +249,7 @@ const SearchPage = () => {
         staleTime: 5 * 60_000,
         queryFn: () => Promise.all([
         supabase.from("categories").select("id, name_ar").eq("is_active", true).order("name_ar"),
-        supabase.from("subcategories").select("id, name_ar, category_id").eq("is_active", true).order("name_ar"),
+        supabase.from("subcategories").select("id, name_ar, category_id, parent_subcategory_id").eq("is_active", true).order("name_ar"),
         supabase.rpc("search_public_stores", { _term: null, _limit: 200 }),
         supabase.from("brands").select("id, name_ar").eq("is_active", true).order("name_ar"),
         supabase.from("products").select("colors, sizes").eq("is_active", true).limit(1000),
@@ -331,7 +339,8 @@ const SearchPage = () => {
         .select(
           "id, name, price, currency, original_price, image_url, vendor_id, category_id, subcategory_id, stock_quantity, shipping_cost, shipping_mode, product_type, ships_within_days, colors, sizes, reviews(rating)",
         )
-        .eq("is_active", true);
+        .eq("is_active", true)
+        .eq("listing_section", section);
 
       // Free-text search: match name / description / sku / barcode, plus brands & sellers by name.
       const term = filters.search.trim();
@@ -375,8 +384,10 @@ const SearchPage = () => {
 
       // Subcategories
       if (filters.subcategoryIds.length > 0) {
-        query = query.in("subcategory_id", filters.subcategoryIds);
+        query = query.in("subcategory_id", descendantSubcategoryIds(subcategories, filters.subcategoryIds));
       }
+
+      if (filters.governorate) query = query.eq("listing_governorate", filters.governorate);
 
       // Vendors
       if (filters.vendorIds.length > 0) {
@@ -553,7 +564,8 @@ const SearchPage = () => {
     filters.sizes.length +
     (filters.country ? 1 : 0) +
     (filters.maxDeliveryDays > 0 ? 1 : 0) +
-    (filters.minDiscount > 0 ? 1 : 0);
+    (filters.minDiscount > 0 ? 1 : 0) +
+    (filters.governorate ? 1 : 0);
 
   const getAverageRating = (reviews: { rating: number }[]) => {
     if (!reviews || reviews.length === 0) return 0;
@@ -702,6 +714,19 @@ const SearchPage = () => {
           </AccordionContent>
         </AccordionItem>
 
+        <AccordionItem value="location">
+          <AccordionTrigger className="hover:no-underline">الموقع</AccordionTrigger>
+          <AccordionContent className="pt-2">
+            <Select value={filters.governorate || "__all__"} onValueChange={(v) => updateFilter("governorate", v === "__all__" ? "" : v)}>
+              <SelectTrigger aria-label="المحافظة"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__all__">كل المحافظات</SelectItem>
+                {SYRIAN_GOVERNORATES.map((g) => <SelectItem key={g} value={g}>{g}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </AccordionContent>
+        </AccordionItem>
+
         {/* Categories */}
         <AccordionItem value="category">
           <AccordionTrigger className="hover:no-underline">
@@ -736,7 +761,7 @@ const SearchPage = () => {
               </div>
             </AccordionTrigger>
             <AccordionContent className="space-y-2 pt-2 max-h-48 overflow-y-auto">
-              {filteredSubcategories.map((sub) => (
+              {flattenSubcategoryTree(filteredSubcategories).map((sub) => (
                 <div key={sub.id} className="flex items-center gap-2">
                   <Checkbox
                     id={`sub-${sub.id}`}
@@ -744,7 +769,7 @@ const SearchPage = () => {
                     onCheckedChange={() => toggleArrayFilter("subcategoryIds", sub.id)}
                   />
                   <label htmlFor={`sub-${sub.id}`} className="text-sm cursor-pointer flex-1">
-                    {sub.name_ar}
+                    {sub.label}
                   </label>
                 </div>
               ))}
@@ -1031,6 +1056,8 @@ const SearchPage = () => {
     <div className="min-h-screen flex flex-col">
       <Navbar />
       <main className="container flex-1 px-3 py-5 sm:px-4 sm:py-8">
+        <h1 className="text-xl font-bold sm:text-2xl">{LISTING_SECTIONS.find((s) => s.value === section)?.label}</h1>
+        <ListingSectionNav />
         {/* Search Header */}
         <div className="mb-5 space-y-3 sm:mb-6 sm:space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">

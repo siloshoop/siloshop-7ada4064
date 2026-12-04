@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import ImageUploadField from "@/components/ImageUploadField";
+import { flattenSubcategoryTree } from "@/lib/categoryTree";
 
 // Explicit map instead of `import * as LucideIcons` — a namespace import pulls
 // the entire icon library (~700 kB) into this route's bundle.
@@ -233,7 +234,7 @@ const ManageSubcategories = () => {
     } catch (error) {
       toast({
         title: "خطأ",
-        description: error.message,
+        description: String(error?.message).includes("SUBCATEGORY_CYCLE") ? "لا يمكن جعل التصنيف تابعًا لأحد فروعه" : error.message,
         variant: "destructive",
       });
     }
@@ -259,7 +260,7 @@ const ManageSubcategories = () => {
     } catch (error) {
       toast({
         title: "خطأ",
-        description: error.message,
+        description: String(error?.message).includes("CATEGORY_IN_USE") ? "لا يمكن حذف تصنيف يحتوي على منتجات أو تصنيفات فرعية؛ انقلها أو أوقف التصنيف بدلًا من ذلك" : error.message,
         variant: "destructive",
       });
     }
@@ -443,11 +444,11 @@ const ManageSubcategories = () => {
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="none">بدون (تصنيف فرعي رئيسي)</SelectItem>
-                          {subcategories
-                            .filter((s) => s.category_id === formData.category_id && s.id !== editingSubcategory?.id)
+                          {flattenSubcategoryTree(subcategories.filter((s) => s.category_id === formData.category_id))
+                            .filter((s) => s.id !== editingSubcategory?.id && !s.label.includes(`${editingSubcategory?.name_ar ?? "\u0000"} ›`))
                             .map((s) => (
                               <SelectItem key={s.id} value={s.id}>
-                                {s.name_ar}
+                                {s.label}
                               </SelectItem>
                             ))}
                         </SelectContent>

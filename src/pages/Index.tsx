@@ -17,6 +17,7 @@ import SectionErrorBoundary from "@/components/SectionErrorBoundary";
 import LazySection from "@/components/LazySection";
 import AnimatedProductCarousel from "@/components/home/AnimatedProductCarousel";
 import HomeCategories from "@/components/home/HomeCategories";
+import ListingSectionNav from "@/components/ListingSectionNav";
 
 // Below-fold sections are lazy loaded to improve initial performance
 const TurkeyMarketplace = lazy(() => import("@/components/home/TurkeyMarketplace"));
@@ -192,6 +193,8 @@ const Index = () => {
         <SectionErrorBoundary>
           <AnimatedProductCarousel />
         </SectionErrorBoundary>
+
+        <div className="container px-3 sm:px-4"><ListingSectionNav /></div>
 
         <SectionErrorBoundary>
           <HomeCategories />

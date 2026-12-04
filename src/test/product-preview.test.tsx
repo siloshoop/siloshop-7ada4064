@@ -36,6 +36,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 }));
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: { id: "owner" } }) }));
 vi.mock("@/hooks/useRecentlyViewed", () => ({ useRecentlyViewed: () => ({ trackProductView }) }));
+vi.mock("@/components/product/ListingInfo", () => ({ default: () => null }));
 vi.mock("@/hooks/useCompareProducts", () => ({ useCompareProducts: () => ({ addProduct: addCompareProduct }) }));
 vi.mock("@/hooks/useShippingRegions", () => ({ useShippingRegions: () => ({ data: [] }) }));
 vi.mock("@/lib/productPaymentMethods", async (orig) => ({

@@ -1,3 +1,5 @@
+import ListingSectionFilter from "@/components/product/ListingSectionFilter";
+import { LISTING_SECTIONS } from "@/lib/listingSections";
 import { formatPrice } from "@/lib/currency";
 import { exportFile, exportSuccessMessage } from "@/lib/exportFile";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
@@ -51,6 +53,7 @@ interface Row {
   barcode: string | null;
   brand_id: string | null;
   features?: unknown;
+  listing_section?: string;
   length_cm?: number | null;
   width_cm?: number | null;
   height_cm?: number | null;
@@ -111,6 +114,7 @@ const SellerProducts = () => {
   const [brands, setBrands] = useState<Brand[]>([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
+  const [sectionFilter, setSectionFilter] = useState("all");
   const [status, setStatus] = useState("all");
   const [brandFilter, setBrandFilter] = useState("all");
   const [stockFilter, setStockFilter] = useState("all");
@@ -135,7 +139,7 @@ const SellerProducts = () => {
     const [productsRes, brandsRes] = await Promise.all([
       supabase
         .from("products")
-        .select("id,name,price,currency,stock_quantity,image_url,moderation_status,moderation_reason,is_active,created_at,sku,barcode,brand_id,features,length_cm,width_cm,height_cm")
+        .select("id,name,price,currency,stock_quantity,image_url,moderation_status,moderation_reason,is_active,created_at,sku,barcode,brand_id,features,length_cm,width_cm,height_cm,listing_section")
         .eq("vendor_id", user.id)
         .order("created_at", { ascending: false }),
       supabase.from("brands").select("id,name").eq("is_active", true).order("name"),
@@ -151,6 +155,7 @@ const SellerProducts = () => {
 
   const filtered = useMemo(() => {
     let list = rows;
+    if (sectionFilter !== "all") list = list.filter(r => r.listing_section === sectionFilter);
     if (status !== "all") list = list.filter((r) => r.moderation_status === status);
     if (brandFilter !== "all") list = list.filter((r) => r.brand_id === brandFilter);
     if (stockFilter === "out") list = list.filter((r) => (r.stock_quantity ?? 0) <= 0);
@@ -179,7 +184,7 @@ const SellerProducts = () => {
         list.sort((a, b) => new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime());
     }
     return list;
-  }, [rows, q, status, brandFilter, stockFilter, sortBy]);
+  }, [rows, q, status, brandFilter, stockFilter, sortBy, sectionFilter]);
 
   const toolbarAnchorId = filtered.reduce<string | null>((last, row) => selected.has(row.id) ? row.id : last, null);
 
@@ -371,6 +376,7 @@ const SellerProducts = () => {
             <Search className="absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالاسم أو SKU أو الباركود" className="pe-9" />
           </div>
+          <ListingSectionFilter value={sectionFilter} onChange={setSectionFilter} />
           <Select value={status} onValueChange={setStatus}>
             <SelectTrigger className="w-full min-w-0 sm:w-44"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -436,6 +442,7 @@ const SellerProducts = () => {
                 />
                 <div className="min-w-0 flex-1 scaled:min-w-[9rem]">
                   <p className="truncate font-semibold">{p.name}</p>
+                  <Badge variant="outline">{LISTING_SECTIONS.find(s=>s.value===p.listing_section)?.label ?? "منتجات جديدة"}</Badge>
                   <p className="text-sm text-muted-foreground">
                     {formatPrice(p.price, (p as any).currency)} · المخزون: {p.stock_quantity ?? 0}
                     {p.is_active === false && " · مخفي"}

@@ -1,3 +1,5 @@
+import { quoteListingPrice } from "@/lib/listingSections";
+import { Input } from "@/components/ui/input";
 import { useEffect, useState } from "react";
 import { toPublicUrl } from "@/lib/share";
 import { readCartStock, validateCartQuantity } from "@/lib/cartStock";
@@ -68,6 +70,11 @@ interface Product {
   barcode?: string | null;
   video_url?: string | null;
   product_type?: string | null;
+  listing_section?: string;
+  product_condition?: string;
+  listing_governorate?: string | null;
+  wholesale_unit_price?: number | null;
+  wholesale_tiers?: unknown;
   ships_within_days?: number | null;
   shipping_duration_text?: string | null;
   categories?: { name_ar: string } | null;
@@ -140,6 +147,18 @@ const Product = ({ preview = false }: ProductPageProps) => {
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
   // Picture of the color the buyer picked, shown first even before a size/age is chosen.
   const [colorImage, setColorImage] = useState<string | null>(null);
+  const quoteKey = `${product?.id}:${selectedVariant?.id ?? ""}:${quantity}`;
+  const [wholesaleQuote, setWholesaleQuote] = useState<{ key: string; data?: Awaited<ReturnType<typeof quoteListingPrice>>; error?: boolean } | null>(null);
+  useEffect(() => {
+    if (!product || product.listing_section !== "wholesale") return;
+    let active = true;
+    quoteListingPrice(product.id, quantity, selectedVariant?.id).then(
+      data => { if (active) setWholesaleQuote({ key: quoteKey, data }); },
+      () => { if (active) setWholesaleQuote({ key: quoteKey, error: true }); },
+    );
+    return () => { active = false; };
+  }, [product?.id, product?.listing_section, quantity, selectedVariant?.id]);
+  const currentWholesaleQuote = wholesaleQuote?.key === quoteKey ? wholesaleQuote : null;
   const viewTrackedRef = useState(() => ({ current: "" }))[0];
 
   // Uses the same saved compare list as product cards (account or guest storage).
@@ -388,9 +407,9 @@ const Product = ({ preview = false }: ProductPageProps) => {
   );
   const basePrice = selectedVariant?.discount_price ?? selectedVariant?.price ?? product.price;
   // Active «عروض اليوم» deal is charged for real at checkout (effective_unit_price).
-  const effectivePrice = applyDeal(Number(basePrice), dealPct);
+  const effectivePrice = product.listing_section === "wholesale" ? (currentWholesaleQuote?.data?.unit_price ?? Number(product.wholesale_unit_price)) : applyDeal(Number(basePrice), dealPct);
   const baseOriginalPrice = selectedVariant ? (selectedVariant.discount_price ? selectedVariant.price : null) : product.original_price;
-  const effectiveOriginalPrice = dealPct ? Math.max(Number(baseOriginalPrice ?? 0), Number(basePrice)) : baseOriginalPrice;
+  const effectiveOriginalPrice = product.listing_section === "wholesale" ? null : dealPct ? Math.max(Number(baseOriginalPrice ?? 0), Number(basePrice)) : baseOriginalPrice;
   // Total stock across all variants — used before the shopper picks a combination
   const totalVariantStock = availableProductStock(product.stock_quantity, variants);
   const effectiveStock = hasVariants
@@ -418,8 +437,9 @@ const Product = ({ preview = false }: ProductPageProps) => {
     effectiveStock || Infinity
   );
   const previewOnly = product.purchase_enabled === false;
-  const canAddToCart = inStock && !previewOnly && (!hasVariants || !!selectedVariant);
-  const canStartPurchase = inStock && !previewOnly;
+  const wholesaleReady = product.listing_section !== "wholesale" || !!currentWholesaleQuote?.data;
+  const canAddToCart = inStock && wholesaleReady && !previewOnly && (!hasVariants || !!selectedVariant);
+  const canStartPurchase = inStock && wholesaleReady && !previewOnly;
 
   const buyNow = async () => {
     const added = await addToCart();
@@ -588,7 +608,7 @@ const Product = ({ preview = false }: ProductPageProps) => {
               </div>
             </div>
 
-            <ListingInfo product={product as any} quantity={quantity} variantId={selectedVariant?.id} />
+            <ListingInfo product={product} quantity={quantity} quote={currentWholesaleQuote?.data} error={!!currentWholesaleQuote?.error} />
 
             {/* Availability + shipping */}
             <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -672,7 +692,7 @@ const Product = ({ preview = false }: ProductPageProps) => {
                   >
                     <Minus className="h-4 w-4" />
                   </Button>
-                  <span className="w-10 text-center text-sm font-semibold">{quantity}</span>
+                  {product.listing_section === "wholesale" ? <Input aria-label="الكمية المطلوبة" className="h-9 w-20 rounded-none border-0 px-1 text-center" type="number" min={minQty} max={maxQty} value={quantity} onChange={e => { const n=Number(e.target.value); if (Number.isInteger(n) && n >= minQty && n <= maxQty) setQuantity(n); }} /> : <span className="w-10 text-center text-sm font-semibold">{quantity}</span>}
                   <Button
                     size="icon"
                     variant="ghost"

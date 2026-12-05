@@ -65,7 +65,7 @@ const ProductRecommendations = () => {
         let query = supabase
           .from("products")
           .select("id, name, price, currency, original_price, stock_quantity, image_url, category_id, shipping_cost, shipping_mode, reviews(rating)")
-          .eq("is_active", true);
+          .eq("is_active", true).eq("listing_section", "new");
 
         if (categoryIds.length > 0) {
           // Get products from preferred categories, excluding already viewed
@@ -87,7 +87,7 @@ const ProductRecommendations = () => {
           const { data: popularProducts } = await supabase
             .from("products")
             .select("id, name, price, currency, original_price, stock_quantity, image_url, category_id, shipping_cost, shipping_mode, reviews(rating)")
-            .eq("is_active", true)
+            .eq("is_active", true).eq("listing_section", "new")
             .order("created_at", { ascending: false })
             .gt("stock_quantity", 0).limit(8);
 

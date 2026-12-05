@@ -1,5 +1,6 @@
+import { listingSection } from "@/lib/listingSections";
 import { useEffect, useLayoutEffect, useState, Fragment } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -28,6 +29,8 @@ interface VendorRating {
 
 const Category = () => {
   const { categoryId } = useParams();
+  const [params] = useSearchParams();
+  const section = listingSection(params.get("section"));
   const [products, setProducts] = useState<Product[]>([]);
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [vendorRatings, setVendorRatings] = useState<Map<string, number>>(new Map());
@@ -50,7 +53,7 @@ const Category = () => {
     if (categoryId) {
       fetchCategoryProducts();
     }
-  }, [categoryId]);
+  }, [categoryId, section]);
 
   // Before paint, so a freshly loaded list never flashes "no products" (and the
   // footer) for one frame before the real cards push it down.
@@ -86,7 +89,7 @@ const Category = () => {
         reviews(rating)
       `)
       .eq("category_id", categoryId)
-      .eq("is_active", true)
+      .eq("is_active", true).eq("listing_section", section)
       .order("sold_count", { ascending: false })
       .order("created_at", { ascending: false });
 

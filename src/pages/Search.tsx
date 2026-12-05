@@ -305,7 +305,7 @@ const SearchPage = () => {
     const controller = new AbortController();
     void searchProducts(controller.signal);
     return () => { controller.abort(); searchVersion.current += 1; };
-  }, [filters]);
+  }, [filters, section, subcategories]);
 
   // Fetch sales counts once for best-selling sort
   useEffect(() => {
@@ -375,7 +375,7 @@ const SearchPage = () => {
       }
 
       // Price range
-      query = query.gte("price", filters.minPrice).lte("price", filters.maxPrice);
+      query = query.gte(section === "wholesale" ? "wholesale_unit_price" : "price", filters.minPrice).lte(section === "wholesale" ? "wholesale_unit_price" : "price", filters.maxPrice);
 
       // Categories
       if (filters.categoryIds.length > 0) {
@@ -438,10 +438,10 @@ const SearchPage = () => {
       // Sorting
       switch (filters.sortBy) {
         case "price_asc":
-          query = query.order("price", { ascending: true });
+          query = query.order(section === "wholesale" ? "wholesale_unit_price" : "price", { ascending: true });
           break;
         case "price_desc":
-          query = query.order("price", { ascending: false });
+          query = query.order(section === "wholesale" ? "wholesale_unit_price" : "price", { ascending: false });
           break;
         case "name_asc":
           query = query.order("name", { ascending: true });

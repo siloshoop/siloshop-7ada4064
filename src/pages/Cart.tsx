@@ -39,6 +39,7 @@ interface CartItem {
   quantity: number;
   variant_id?: string | null;
   variantLabel?: string;
+  quoteError?: boolean;
   product: {
     id: string;
     name: string;
@@ -51,6 +52,7 @@ interface CartItem {
     shipping_mode?: string | null;
     shipping_duration_text?: string | null;
     listing_section?: string | null;
+    min_order_quantity?: number | null;
   };
 }
 
@@ -59,7 +61,7 @@ const CART_SELECT = `
   quantity,
   variant_id,
   variant:product_variants(id, attributes, price, discount_price, stock_quantity, is_active),
-  product:products(id, name, price, currency, image_url, stock_quantity, category_id, shipping_cost, shipping_mode, shipping_duration_text, listing_section)
+  product:products(id, name, price, currency, image_url, stock_quantity, category_id, shipping_cost, shipping_mode, shipping_duration_text, listing_section, min_order_quantity)
 `;
 
 /** Applies active «عروض اليوم» deals so the cart charges the real deal price. */
@@ -70,7 +72,7 @@ const withDeals = async (rows: CartItem[]): Promise<CartItem[]> => {
       const q = await quoteListingPrice(r.product.id, r.quantity, r.variant_id);
       return { ...r, product: { ...r.product, price: q.unit_price } };
     } catch {
-      return r;
+      return { ...r, quoteError: true };
     }
   }));
   rows = quoted;
@@ -334,11 +336,8 @@ const Cart = () => {
 
       if (error) throw error;
 
-      setCartItems(items =>
-        items.map(item =>
-          item.id === itemId ? { ...item, quantity: newQuantity } : item
-        )
-      );
+      const q = item.product.listing_section === "wholesale" ? await quoteListingPrice(item.product.id, newQuantity, item.variant_id) : null;
+      setCartItems(items => items.map(row => row.id === itemId ? { ...row, quantity: newQuantity, quoteError: false, product: { ...row.product, price: q?.unit_price ?? row.product.price } } : row));
       notifySync("cart");
     } catch (error) {
       toast({
@@ -761,7 +760,7 @@ const Cart = () => {
                                 variant="outline"
                                 onClick={() => updateQuantity(item.id, item.quantity - 1)}
                                 aria-label="تقليل الكمية"
-                                disabled={item.quantity <= 1 || updatingItems.has(item.id)}
+                                disabled={item.quantity <= (item.product.min_order_quantity ?? 1) || updatingItems.has(item.id)}
                               >
                                 <Minus className="h-4 w-4" />
                               </Button>
@@ -998,9 +997,11 @@ const Cart = () => {
                     </div>
                   )}
 
+                  {cartItems.some(i => i.quoteError) && <p className="text-sm text-destructive">تعذر احتساب سعر الجملة؛ أعد المحاولة قبل إتمام الطلب</p>}
                   <Button
                     className="w-full"
                     size="lg"
+                    disabled={cartItems.some(i => i.quoteError) || updatingItems.size > 0}
                     onClick={() =>
                       navigate("/checkout", {
                         state: appliedCoupon

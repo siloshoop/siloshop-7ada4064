@@ -1,3 +1,4 @@
+import ListingSectionFilter from "@/components/product/ListingSectionFilter";
 import { formatPrice } from "@/lib/currency";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -87,6 +88,7 @@ const ProductModeration = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [brandId, setBrandId] = useState<string>(ALL);
+  const [sectionFilter, setSectionFilter] = useState("all");
   const [categoryId, setCategoryId] = useState<string>(ALL);
   const [sort, setSort] = useState<(typeof SORTS)[number]["value"]>("newest");
   const [brands, setBrands] = useState<Option[]>([]);
@@ -132,6 +134,7 @@ const ProductModeration = () => {
       .eq("product_type", "seller")
       .eq("moderation_status", status);
 
+    if (sectionFilter !== "all") query = query.eq("listing_section", sectionFilter);
     if (brandId !== ALL) query = query.eq("brand_id", brandId);
     if (categoryId !== ALL) query = query.eq("category_id", categoryId);
 
@@ -159,14 +162,14 @@ const ProductModeration = () => {
       setVendors(map);
     }
     setLoading(false);
-  }, [status, search, brandId, categoryId, sort, page, toast]);
+  }, [status, search, brandId, categoryId, sort, page, toast, sectionFilter]);
 
   useEffect(() => {
     const t = setTimeout(() => void load(), 250);
     return () => clearTimeout(t);
   }, [load]);
 
-  useEffect(() => { setPage(0); }, [status, search, brandId, categoryId, sort]);
+  useEffect(() => { setPage(0); }, [status, search, brandId, categoryId, sort, sectionFilter]);
 
   const moderate = async (product: ProductRow, action: "approve" | "reject" | "suspend" | "hide", why?: string) => {
     setWorking(true);
@@ -335,6 +338,7 @@ const ProductModeration = () => {
               className="pe-9"
             />
           </div>
+          <ListingSectionFilter value={sectionFilter} onChange={setSectionFilter} />
           <Select value={categoryId} onValueChange={setCategoryId}>
             <SelectTrigger className="w-full min-w-0 sm:w-40"><SelectValue placeholder="الفئة" /></SelectTrigger>
             <SelectContent>

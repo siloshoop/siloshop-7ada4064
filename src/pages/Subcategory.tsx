@@ -1,5 +1,7 @@
+import { descendantSubcategoryIds } from "@/lib/categoryTree";
+import { listingSection } from "@/lib/listingSections";
 import { useEffect, useLayoutEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -35,6 +37,8 @@ interface VendorRating {
 const Subcategory = () => {
   const { categoryId, subcategoryId } = useParams();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const section = listingSection(params.get("section"));
   const [products, setProducts] = useState<Product[]>([]);
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [vendorRatings, setVendorRatings] = useState<Map<string, number>>(new Map());
@@ -57,7 +61,7 @@ const Subcategory = () => {
     if (categoryId && subcategoryId) {
       fetchData();
     }
-  }, [categoryId, subcategoryId]);
+  }, [categoryId, subcategoryId, section]);
 
   // Before paint, so a freshly loaded list never flashes "no products" (and the
   // footer) for one frame before the real cards push it down.
@@ -187,7 +191,7 @@ const Subcategory = () => {
         sold_count,
         reviews(rating)
       `)
-      .eq("is_active", true);
+      .eq("is_active", true).eq("listing_section", section);
 
     // Check if subcategoryId is a UUID (from DB) or a string key (default)
     const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(subcategoryId);
@@ -196,9 +200,9 @@ const Subcategory = () => {
       // Include products filed under child (level-3) subcategories of this group
       const { data: childSubs } = await supabase
         .from("subcategories")
-        .select("id")
-        .eq("parent_subcategory_id", subcategoryId);
-      const ids = [subcategoryId, ...((childSubs || []).map((c: any) => c.id))];
+        .select("id, name_ar, parent_subcategory_id")
+        .eq("category_id", categoryId);
+      const ids = descendantSubcategoryIds(childSubs ?? [], [subcategoryId]);
       productsQuery = productsQuery.in("subcategory_id", ids);
     } else {
       // For default subcategories, filter by category
@@ -227,7 +231,7 @@ const Subcategory = () => {
         reviews(rating)
         `)
         .eq("category_id", categoryId)
-        .eq("is_active", true)
+        .eq("is_active", true).eq("listing_section", section)
         .order("created_at", { ascending: false });
 
       if (fallbackProducts?.length) {

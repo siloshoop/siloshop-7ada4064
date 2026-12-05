@@ -63,7 +63,7 @@ const ProductRail = ({
         const { data } = await supabase
           .from("products")
           .select(SELECT)
-          .eq("is_active", true)
+          .eq("is_active", true).eq("listing_section", "new")
           .order(variant === "todays_offers" ? "sold_count" : "created_at", { ascending: false })
           .order("created_at", { ascending: false })
           .limit(variant === "todays_offers" ? limit * 4 : limit);

@@ -1,3 +1,5 @@
+import ListingSectionFilter from "@/components/product/ListingSectionFilter";
+import { LISTING_SECTIONS } from "@/lib/listingSections";
 import { formatPrice } from "@/lib/currency";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -28,6 +30,7 @@ const PlatformProducts = () => {
   const [loading, setLoading] = useState(true);
 
   const [search, setSearch] = useState("");
+  const [sectionFilter, setSectionFilter] = useState("all");
   const [filterCategory, setFilterCategory] = useState<string>("__all__");
   const [filterBrand, setFilterBrand] = useState<string>("__all__");
   const [filterStatus, setFilterStatus] = useState<string>("__all__");
@@ -57,6 +60,7 @@ const PlatformProducts = () => {
 
   const filtered = useMemo(() => {
     return products.filter((p) => {
+      if (sectionFilter !== "all" && p.listing_section !== sectionFilter) return false;
       if (search && !`${p.name} ${p.sku || ""}`.toLowerCase().includes(search.toLowerCase())) return false;
       if (filterCategory !== "__all__" && p.category_id !== filterCategory) return false;
       if (filterBrand !== "__all__" && p.brand_id !== filterBrand) return false;
@@ -65,7 +69,7 @@ const PlatformProducts = () => {
       if (filterStatus === "out_of_stock" && (p.stock_quantity ?? 0) > 0) return false;
       return true;
     });
-  }, [products, search, filterCategory, filterBrand, filterStatus]);
+  }, [products, search, filterCategory, filterBrand, filterStatus, sectionFilter]);
 
   const toggleSelect = (id: string) => {
     const s = new Set(selected);
@@ -177,6 +181,7 @@ const PlatformProducts = () => {
               <Search className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input placeholder="بحث بالاسم أو SKU" value={search} onChange={(e) => setSearch(e.target.value)} className="pr-8" />
             </div>
+            <ListingSectionFilter value={sectionFilter} onChange={setSectionFilter} />
             <Select value={filterCategory} onValueChange={setFilterCategory}>
               <SelectTrigger><SelectValue placeholder="الفئة" /></SelectTrigger>
               <SelectContent>
@@ -250,7 +255,7 @@ const PlatformProducts = () => {
                         <div className="w-12 h-12 bg-muted rounded" />
                       )}
                     </td>
-                    <td className="p-2 font-medium max-w-xs truncate">{p.name}</td>
+                    <td className="p-2 font-medium max-w-xs truncate">{p.name}<Badge variant="outline" className="ms-2">{LISTING_SECTIONS.find(s=>s.value===p.listing_section)?.label ?? "منتجات جديدة"}</Badge></td>
                     <td className="p-2 text-muted-foreground">{p.sku || "—"}</td>
                     <td className="p-2">{catMap.get(p.category_id) || "—"}</td>
                     <td className="p-2">{brandMap.get(p.brand_id) || "—"}</td>

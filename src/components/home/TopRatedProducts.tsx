@@ -32,7 +32,7 @@ const TopRatedProducts = () => {
         const { data } = await supabase
           .from("products")
           .select("id, name, price, currency, original_price, stock_quantity, image_url, shipping_cost, shipping_mode, reviews(rating)")
-          .eq("is_active", true)
+          .eq("is_active", true).eq("listing_section", "new")
           .eq("moderation_status", "approved");
         if (cancelled) return;
 

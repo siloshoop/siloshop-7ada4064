@@ -12,6 +12,10 @@ export type ProductCardMeta = {
   /** Saved product currency — authoritative over listing payloads. */
   currency?: string | null;
   deal_pct?: number;
+  listing_section?: string;
+  product_condition?: string;
+  wholesale_unit_price?: number | null;
+  min_order_quantity?: number | null;
 };
 
 type Waiter = (meta: ProductCardMeta | null) => void;
@@ -31,7 +35,7 @@ const flush = async () => {
     const nowIso = new Date().toISOString();
     const [productResult, dealResult] = await Promise.all([supabase
       .from("products")
-      .select("id, price, currency, stock_quantity, vendor_id, is_featured, is_trending, reviews(rating)")
+      .select("id, price, currency, stock_quantity, vendor_id, is_featured, is_trending, listing_section, product_condition, wholesale_unit_price, min_order_quantity, reviews(rating)")
       .in("id", chunk), supabase
       .from("daily_deals")
       .select("product_id, discount_percentage, sale_price, sale_quantity, sold_quantity")

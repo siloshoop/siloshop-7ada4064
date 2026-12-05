@@ -19,7 +19,7 @@ export function flattenSubcategoryTree<T extends SubLike>(subs: T[]): Array<T & 
     subs.filter(c=>c.parent_subcategory_id===s.id).sort(by).forEach(c=>visit(c,next,depth+1));
   };
   subs.filter(s=>!s.parent_subcategory_id||!ids.has(s.parent_subcategory_id)).sort(by).forEach(s=>visit(s,[],0));
-  subs.sort(by).forEach(s=>visit(s,[],0));
+  [...subs].sort(by).forEach(s=>visit(s,[],0));
   return out;
 }
 export function descendantSubcategoryIds<T extends SubLike>(subs: T[], roots: string[]): string[] {

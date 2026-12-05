@@ -75,6 +75,7 @@ const EnhancedDailyDeals = () => {
               image_url,
               shipping_cost,
               shipping_mode,
+              listing_section,
               reviews (rating)
             )
           `)
@@ -85,7 +86,7 @@ const EnhancedDailyDeals = () => {
           .limit(6);
 
         const dealProducts: DealProduct[] = (deals || [])
-          .filter((deal: any) => deal.products && (deal.sale_quantity == null || deal.sold_quantity < deal.sale_quantity))
+          .filter((deal: any) => deal.products && deal.products.listing_section === "new" && (deal.sale_quantity == null || deal.sold_quantity < deal.sale_quantity))
           .map(deal => ({
             id: (deal.products as any).id,
             name: (deal.products as any).name,

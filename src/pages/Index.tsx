@@ -77,7 +77,7 @@ const Index = () => {
       let queryBuilder = supabase
         .from("products")
         .select("id, name, price, currency, original_price, stock_quantity, image_url, shipping_cost, shipping_mode, reviews(rating)")
-        .eq("is_active", true)
+        .eq("is_active", true).eq("listing_section", "new")
         .gte("price", filters.minPrice)
         .lte("price", filters.maxPrice);
 

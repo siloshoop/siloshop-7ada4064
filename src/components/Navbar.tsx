@@ -1,3 +1,4 @@
+import ListingSectionNav from "@/components/ListingSectionNav";
 import { ShoppingCart, Bell, Menu, Heart, User, LogOut, LayoutDashboard, SlidersHorizontal, Gift, Scale, MessageCircle } from "lucide-react";
 import { useFlyToCart } from "@/components/FlyToCart";
 import { Button } from "@/components/ui/button";
@@ -237,6 +238,7 @@ const Navbar = () => {
                 >
                   الأسئلة الشائعة
                 </Button>
+                <div onClick={() => setMobileMenuOpen(false)}><ListingSectionNav /></div>
                 <Button 
                   variant="ghost" 
                   className="justify-start" 

@@ -1,3 +1,4 @@
+import { LISTING_SECTIONS, CONDITIONS } from "@/lib/listingSections";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { orderPaymentMethodLabel } from "@/lib/productPaymentMethods";
 import { mergeSavedProductTracking } from "@/lib/liveProductTracking";
@@ -112,7 +113,7 @@ const OrderDetails = () => {
       const parentId = ord.parent_order_id;
       const { data: oi } = await supabase
         .from("order_items")
-        .select("id, order_id, product_id, quantity, price, currency, vendor_id, variant_label, product_name, product_image, discount_amount, subtotal, tracking_status,tracking_number,shipping_carrier,tracking_updated_at, product:products(id, name, image_url)")
+        .select("id, order_id, product_id, quantity, price, currency, vendor_id, variant_label, listing_section, product_condition, product_name, product_image, discount_amount, subtotal, tracking_status,tracking_number,shipping_carrier,tracking_updated_at, product:products(id, name, image_url)")
         .in("order_id", parentId ? [id, parentId] : [id, ...(children ?? []).map((child) => child.id)]);
       const ownItems = (oi ?? []).filter((item) => !parentId || item.order_id === id || item.vendor_id === ord.vendor_id);
       const { data: sd } = await supabase
@@ -339,6 +340,7 @@ const OrderDetails = () => {
                   />
                   <div className="flex-1">
                     <p className="font-medium">{name}</p>
+                    {it.listing_section && <p className="text-xs text-muted-foreground">{LISTING_SECTIONS.find(s=>s.value===it.listing_section)?.label}{it.listing_section === "used" ? ` · ${CONDITIONS.find(c=>c.value===it.product_condition)?.label ?? ""}` : ""}</p>}
                     {it.variant_label && <p className="text-xs text-muted-foreground">{it.variant_label}</p>}
                     <p className="text-xs text-muted-foreground">{it.quantity} × {formatPrice(it.price, it.currency ?? order.currency, { maximumFractionDigits: 2 })}</p>
                   </div>

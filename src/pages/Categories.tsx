@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+import { listingSection } from "@/lib/listingSections";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Tag } from "lucide-react";
@@ -39,19 +41,20 @@ const Categories = () => {
     return () => window.removeEventListener("activation-changed", load);
   }, []);
 
+  const section = listingSection(params.get("section"));
   const activeCat = params.get("c") || cats[0]?.id;
   const groups = useMemo(
     () => subs.filter((s) => s.category_id === activeCat && !s.parent_subcategory_id),
     [subs, activeCat],
   );
   const requestedGroup = params.get("g");
-  const activeGroup = requestedGroup && groups.some((g) => g.id === requestedGroup) ? requestedGroup : groups[0]?.id;
+  const activeGroup = requestedGroup && subs.some((g) => g.id === requestedGroup) ? requestedGroup : groups[0]?.id;
   const leaves = subs.filter((s) => s.parent_subcategory_id === activeGroup);
 
   const pick = (c: string, g?: string) => {
-    const next = new URLSearchParams();
+    const next = new URLSearchParams(params);
     next.set("c", c);
-    if (g) next.set("g", g);
+    if (g) next.set("g", g); else next.delete("g");
     setParams(next, { replace: true });
   };
 
@@ -103,18 +106,20 @@ const Categories = () => {
 
             {/* Leaf grid */}
             <section className="min-w-0 flex-1">
-              {!activeGroup && activeCat && <Link to={`/category/${activeCat}`} className="mb-3 block text-sm font-semibold text-primary hover:underline">عرض كل منتجات {cats.find((c) => c.id === activeCat)?.name_ar} ←</Link>}
+              {!activeGroup && activeCat && <Link to={`/category/${activeCat}?section=${section}`} className="mb-3 block text-sm font-semibold text-primary hover:underline">عرض كل منتجات {cats.find((c) => c.id === activeCat)?.name_ar} ←</Link>}
+              {activeGroup && subs.find(s => s.id === activeGroup)?.parent_subcategory_id && <Button variant="ghost" size="sm" onClick={() => { const parent = subs.find(s => s.id === activeGroup)?.parent_subcategory_id; if (activeCat && parent) pick(activeCat, parent); }}>العودة إلى التصنيف الأعلى</Button>}
               {activeGroup && (
                 <Link
-                  to={`/subcategory/${activeCat}/${activeGroup}`}
+                  to={`/subcategory/${activeCat}/${activeGroup}?section=${section}`}
                   className="mb-3 block text-sm font-semibold text-primary hover:underline"
                 >
-                  عرض كل منتجات {groups.find((g) => g.id === activeGroup)?.name_ar} ←
+                  عرض كل منتجات {subs.find((g) => g.id === activeGroup)?.name_ar} ←
                 </Link>
               )}
               <div className="grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-4 lg:grid-cols-6">
                 {leaves.map((l) => (
-                  <Link key={l.id} to={`/subcategory/${activeCat}/${l.id}`} className="group flex flex-col items-center text-center">
+                  <Button variant="ghost" key={l.id} asChild className="h-auto p-0">
+                  <Link to={subs.some(s => s.parent_subcategory_id === l.id) ? `/categories?c=${activeCat}&g=${l.id}&section=${section}` : `/subcategory/${activeCat}/${l.id}?section=${section}`} className="group flex flex-col items-center text-center whitespace-normal">
                     <div className="gradient-edge-hover relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl border border-border/60 bg-card shadow-card transition-shadow duration-300 group-hover:shadow-elegant motion-reduce:transition-none">
                       {l.image_url ? (
                         <img src={l.image_url} alt={l.name_ar} loading="lazy" className="h-full w-full object-contain p-2" />
@@ -124,6 +129,7 @@ const Categories = () => {
                     </div>
                     <span className="mt-1.5 line-clamp-2 text-xs leading-tight">{l.name_ar}</span>
                   </Link>
+                  </Button>
                 ))}
               </div>
               {leaves.length === 0 && activeGroup && (

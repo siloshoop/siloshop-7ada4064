@@ -1,3 +1,4 @@
+import { CONDITIONS } from "@/lib/listingSections";
 import { applyDeal } from "@/lib/dealPricing";
 import { Heart, Star, Scale, Eye, Store, TrendingUp, Award } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -78,6 +79,10 @@ const ProductCard = memo(({
     price?: number;
     currency?: string | null;
     deal_pct?: number;
+    listing_section?: string;
+    product_condition?: string;
+    wholesale_unit_price?: number | null;
+    min_order_quantity?: number | null;
   } | null>(null);
   // Saved product currency wins over whatever the listing query passed in.
   const shownCurrency = details?.currency ?? currency;
@@ -88,6 +93,7 @@ const ProductCard = memo(({
     originalPrice = Number(details.price);
     price = applyDeal(originalPrice, details.deal_pct);
   }
+  if (details?.listing_section === "wholesale" && details.wholesale_unit_price != null) { price = Number(details.wholesale_unit_price); originalPrice = undefined; }
   const sellerId = details?.vendor_id ?? vendorId;
   const vendorNames = useVendorNames(storeName ? [] : [sellerId]);
   const sellerName = storeName || (sellerId ? vendorNames[sellerId] : undefined);
@@ -207,6 +213,7 @@ const ProductCard = memo(({
     >
 
       <div className="relative aspect-[4/5] overflow-hidden bg-muted/30">
+        {details?.listing_section && details.listing_section !== "new" && <Badge variant="secondary" className="absolute bottom-9 end-2 z-10 max-w-[calc(100%-1rem)] text-xs">{details.listing_section === "used" ? `مستعمل · ${CONDITIONS.find(c=>c.value===details.product_condition)?.label ?? ""}` : `جملة · من ${details.min_order_quantity ?? 1} قطعة`}</Badge>}
         {discountPercent > 0 && (
           <div className="absolute end-2 top-2 z-10 max-w-[calc(100%-3.5rem)]">
             <Badge className="bg-sale text-sale-foreground font-bold text-[0.6875rem] px-2 py-1 rounded-full shadow-md border-0">

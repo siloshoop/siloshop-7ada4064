@@ -28,7 +28,7 @@
 - Coupon and sale pricing are computed only in public.line_pricing/coupon_allocate (used by quote_cart_coupon and create_order, with coupon row locks and coupon_redemptions reservations released by order status); clients only display server quotes so totals cannot drift.
 
 - Render product bulk actions in normal document flow after the last selected visible row; this keeps actions aligned without covering adjacent content.
-- Validate coupon dates through couponDates (local to UTC).
+- Coupon dates go through couponDates.
 - Platform-wide finance RPCs/RLS (revenue, reports, payouts, payments, coupon usage, other sellers' performance) check has_role(super_admin) only, never has_any_admin_role, and finance routes use RequireRole super_admin; supervisors otherwise keep operational access.
 - Keep moderator seller/product review defaults; owner-delegated customer, seller and ad scopes use server-checked staff_permissions and protected paginated account RPCs, never profile roles or UI-only authorization. Keep ad destination lookups separate from owner-only showroom lookups.
 - Store settings update only the owner's approved seller_applications row; public contact RPC exposes business phone/address, never identity documents or admin fields.
@@ -41,4 +41,4 @@
 - Homepage carousel ads are native_ads (placement home_carousel) under restrictive owner-only RLS (live rows public), singleton home_carousel_settings, owner-only stats/visitor RPCs over ad_analytics (account set by trigger, guests random id); delegated ad scopes never reach it.
 - Storage removal needs an owner-scoped SELECT policy beside DELETE, or it no-ops.
 - Product previews reuse Product (/product/:id/preview) with RLS reads and no view/cart/compare writes.
-- listing_section (new default) splits sections; wholesale prices only via line_pricing/quote_listing_price; subcategory triggers block cycles and in-use deletes.
+- listing_section (new default) splits sections; wholesale prices only via line_pricing/quote_listing_price; triggers guard subcategory trees.

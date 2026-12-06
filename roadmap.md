@@ -1,11 +1,12 @@
 # Production readiness audit
 
 ## New, Used and Wholesale sections
-- [ ] Add non-destructive listing classification, used condition and governorate location; share seller/owner create/edit/detail/order workflows.
-- [ ] Save wholesale unit price, minimum and quantity-tier prices; enforce and quote server-side.
-- [ ] Separate public browsing/search with category, recursive subcategory, price and governorate filters; preserve existing New listings.
-- [ ] Expand missing major categories/subcategories and secure recursive owner category management with safe deletion.
-- [ ] Run pricing, ownership, quantity and tree tests plus browser verification; do not publish or mutate existing customer products.
+- [x] Listing section/condition/governorate on shared seller/owner forms, product page, cards, seller/admin filters and new order receipts; all 138 existing products remain New.
+- [x] Wholesale unit price, minimum and quantity-tier prices enforced in server pricing (cart/checkout/create_order).
+- [x] Separate New/Used/Wholesale browsing with category, recursive subcategory, price and governorate filters.
+- [x] Added 4 main categories with 2 extra levels (22 main / 442 sub); owner manages all levels; cycles and deleting in-use categories blocked.
+- [x] 452 tests pass (12 isolated database tests); phone/desktop browser check of seller form and section switching, nothing saved.
+- [ ] Not verified: real wholesale order end-to-end, owner category screens in browser (test session is a seller, not owner), Android app.
 
 ## Uploaded complete platform requirements
 - [ ] Governorate coverage and per-governorate free/paid shipping for seller and owner product forms, with server-calculated checkout costs.

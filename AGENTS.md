@@ -41,3 +41,4 @@
 - Homepage carousel ads are native_ads (placement home_carousel) under restrictive owner-only RLS (live rows public), singleton home_carousel_settings, owner-only stats/visitor RPCs over ad_analytics (account set by trigger, guests random id); delegated ad scopes never reach it.
 - Storage removal needs read access: give owner-managed folders an owner-scoped SELECT policy with DELETE, or removal no-ops.
 - Product previews reuse the Product page (/product/:id/preview, preview prop) with RLS-scoped reads and no view/recently-viewed/cart/compare writes.
+- Products carry listing_section new/used/wholesale (default new so legacy rows stay New); wholesale prices come only from public.line_pricing/quote_listing_price, clients display server quotes; subcategory trees are validated by triggers (no cycles, same category, no deleting in-use nodes).

@@ -589,6 +589,13 @@
       "when": 1798061271118,
       "tag": "0083_suspended_sellers_cannot_manage_listings",
       "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1798061611695,
+      "tag": "0084_sham_cash_supported_app_versions_only",
+      "breakpoints": true
     }
   ]
 }

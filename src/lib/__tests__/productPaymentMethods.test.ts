@@ -18,9 +18,10 @@ describe("product payment methods", () => {
     expect(m).toEqual(["sham_cash"]);
   });
 
-  it("seller product uses platform settings when they apply to all products", () => {
-    const m = productPaymentMethods({ product_type: "seller" }, { ...opts, cod_enabled: false, sham_cash_enabled: true, apply_to_all_products: true });
-    expect(m).toEqual(["sham_cash"]);
+  it("seller product uses platform settings when they apply to all products, but never Sham Cash", () => {
+    const all = { ...opts, sham_cash_enabled: true, apply_to_all_products: true };
+    expect(productPaymentMethods({ product_type: "seller" }, all)).toEqual(["cod"]);
+    expect(productPaymentMethods({ product_type: "seller" }, { ...all, cod_enabled: false })).toEqual([]);
   });
 
   it("seller product is cash on delivery when platform settings do not apply to all", () => {

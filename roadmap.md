@@ -373,3 +373,4 @@
 - [ ] QR scanned with the real Sham Cash app, beneficiary confirmed (blocked: owner's phone).
 - [ ] Owner publishes the SiloShop-owned products to sell (all 200 are hidden today).
 - [ ] Switch Sham Cash on and run one real order end to end (blocked: the three items above and owner's go-ahead).
+- [x] Sham Cash switched on (2026-12-24): old app versions refused on the server, versionCode 17 / 1.0.2 prepared. Waiting on owner: publish Android build, publish platform products, real QR scan and transfer test.

@@ -12,6 +12,7 @@ export interface PlatformPaymentOptions {
 
 export interface ProductPaymentFields {
   product_type?: string | null;
+  currency?: string | null;
   platform_cod_enabled?: boolean | null;
   platform_sham_cash_enabled?: boolean | null;
   platform_electronic_payment_enabled?: boolean | null;
@@ -46,9 +47,11 @@ export const productPaymentMethods = (
       product.platform_electronic_payment_enabled == null);
   if (needsOptions && options === undefined) return null;
   const cod = isPlatform ? product.platform_cod_enabled ?? !!options?.cod_enabled : !!options?.cod_enabled;
-  const sham = isPlatform
-    ? product.platform_sham_cash_enabled ?? !!options?.sham_cash_enabled
-    : !!options?.sham_cash_enabled;
+  // Sham Cash is for SiloShop-owned, dollar-priced products only (mirrors create_order).
+  const sham =
+    isPlatform &&
+    (product.currency == null || String(product.currency).toUpperCase() === "USD") &&
+    (product.platform_sham_cash_enabled ?? !!options?.sham_cash_enabled);
   const elec = isPlatform
     ? product.platform_electronic_payment_enabled ?? !!options?.electronic_payment_enabled
     : !!options?.electronic_payment_enabled;

@@ -39,6 +39,7 @@ import {
   phoneDigits,
   sanitizePhoneInput,
 } from "@/lib/phone";
+import { SHAM_CASH_CLIENT_FEATURES } from "@/lib/shamCash";
 
 
 const nameField = (label: string) =>
@@ -346,7 +347,8 @@ const Checkout = () => {
   const availableMethods: PlatformMethod[] = usePlatformRules
     ? ([
         platformRulesSource.cod ? "cod" : null,
-        platformRulesSource.sham ? "sham_cash" : null,
+        // Sham Cash: SiloShop-owned, dollar-priced orders only (mirrors create_order).
+        platformRulesSource.sham && hasPlatformItems && !isMixedCart && orderCurrency === "USD" ? "sham_cash" : null,
         platformRulesSource.elec ? "electronic" : null,
       ].filter(Boolean) as PlatformMethod[])
     : ["cod"];
@@ -578,6 +580,7 @@ const Checkout = () => {
         _notes: formData.notes || null,
         _coupon_code: appliedCoupon?.code || null,
         _payment_method: paymentMethod,
+        _client_features: SHAM_CASH_CLIENT_FEATURES,
       });
 
 
@@ -658,6 +661,22 @@ const Checkout = () => {
         toast({
           title: "غير متاح حالياً",
           description: "منتجات المنصة المستوردة غير متاحة للشراء بعد. يرجى إزالتها من السلة.",
+          variant: "destructive",
+        });
+        return;
+      }
+      if (message.includes("SHAM_CASH_APP_UPDATE_REQUIRED")) {
+        toast({
+          title: "يلزم تحديث التطبيق",
+          description: "الدفع عبر شام كاش يحتاج أحدث نسخة من التطبيق. يرجى التحديث ثم إعادة المحاولة.",
+          variant: "destructive",
+        });
+        return;
+      }
+      if (message.includes("SHAM_CASH_CURRENCY_UNSUPPORTED") || message.includes("SHAM_CASH_NOT_CONFIGURED")) {
+        toast({
+          title: "شام كاش غير متاح لهذا الطلب",
+          description: "لا يمكن إتمام هذا الطلب عبر شام كاش حالياً. لم يتم إنشاء أي طلب.",
           variant: "destructive",
         });
         return;

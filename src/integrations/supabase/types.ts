@@ -5336,6 +5336,7 @@ export type Database = {
       }
       create_order: {
         Args: {
+          _client_features?: string[]
           _coupon_code?: string
           _items: Json
           _notes?: string
@@ -6040,6 +6041,10 @@ export type Database = {
         Returns: Json
       }
       sham_cash_attempt_view: { Args: { _id: string }; Returns: Json }
+      sham_cash_checkout_block: {
+        Args: { _client_features: string[]; _currency: string }
+        Returns: string
+      }
       sham_cash_expire_stale: {
         Args: { _order_id: string }
         Returns: undefined

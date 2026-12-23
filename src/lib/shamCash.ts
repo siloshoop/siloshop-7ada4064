@@ -38,6 +38,13 @@ export interface ShamCashPaymentView {
   instructions: string | null;
 }
 
+/**
+ * Sent with every order so the server knows this build can show the Sham Cash
+ * payment page (pound amount, QR, receipt). Builds that do not send it are
+ * refused Sham Cash orders by create_order.
+ */
+export const SHAM_CASH_CLIENT_FEATURES = ["sham_cash_qr_v1"];
+
 export const SHAM_CASH_RECEIPT_BUCKET = "sham-cash-receipts";
 export const SHAM_CASH_RECEIPT_MAX_BYTES = 5 * 1024 * 1024;
 export const SHAM_CASH_RECEIPT_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];

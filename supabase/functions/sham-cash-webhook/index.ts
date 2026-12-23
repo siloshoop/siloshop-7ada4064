@@ -54,6 +54,10 @@ Deno.serve(async (req) => {
     signatureValid = timingSafeEqual(provided.toLowerCase(), await hmacHex(secret, raw));
   }
 
+  // Unsigned or wrongly signed requests are rejected before anything is
+  // written, so they can never occupy a real event's id.
+  if (!signatureValid) return json({ error: "Invalid signature" }, 401);
+
   let payload: Record<string, unknown> = {};
   try {
     payload = JSON.parse(raw);
@@ -89,15 +93,6 @@ Deno.serve(async (req) => {
   }
   if (logError?.message.includes("duplicate")) {
     return json({ ok: true, duplicate: true });
-  }
-
-  if (!signatureValid) {
-    await admin
-      .from("payment_webhook_events")
-      .update({ error_message: "invalid signature" })
-      .eq("provider", "sham_cash")
-      .eq("event_id", eventId);
-    return json({ error: "Invalid signature" }, 401);
   }
 
   const succeeded = ["succeeded", "paid", "completed"].includes(eventType.toLowerCase());

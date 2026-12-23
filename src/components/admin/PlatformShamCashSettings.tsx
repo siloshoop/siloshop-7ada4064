@@ -25,7 +25,6 @@ const PlatformShamCashSettings = () => {
     is_active: true,
     sham_cash_enabled: true,
     cod_enabled: false,
-    rate: "",
     window_hours: "24",
   });
 
@@ -33,7 +32,7 @@ const PlatformShamCashSettings = () => {
     void (async () => {
       const { data } = await supabase
         .from("platform_payment_settings")
-        .select("sham_cash_account_name, sham_cash_account_number, instructions, is_active, sham_cash_enabled, cod_enabled, sham_cash_usd_to_syp_rate, sham_cash_payment_window_hours")
+        .select("sham_cash_account_name, sham_cash_account_number, instructions, is_active, sham_cash_enabled, cod_enabled, sham_cash_payment_window_hours")
         .eq("id", 1)
         .maybeSingle();
       if (data) {
@@ -44,7 +43,6 @@ const PlatformShamCashSettings = () => {
           is_active: data.is_active ?? true,
           sham_cash_enabled: data.sham_cash_enabled ?? true,
           cod_enabled: data.cod_enabled ?? false,
-          rate: data.sham_cash_usd_to_syp_rate != null ? String(data.sham_cash_usd_to_syp_rate) : "",
           window_hours: String(data.sham_cash_payment_window_hours ?? 24),
         });
       }
@@ -53,17 +51,16 @@ const PlatformShamCashSettings = () => {
   }, []);
 
   const save = async () => {
-    const { rate, window_hours, ...rest } = form;
-    const rateValue = rate.trim() === "" ? null : Number(rate);
+    const { window_hours, ...rest } = form;
     const hours = Number.parseInt(window_hours, 10);
-    if ((rateValue !== null && !(rateValue > 0)) || !(hours >= 1 && hours <= 168)) {
-      toast({ title: "قيمة غير صالحة", description: "سعر الصرف يجب أن يكون أكبر من صفر، ومهلة الدفع بين 1 و168 ساعة.", variant: "destructive" });
+    if (!(hours >= 1 && hours <= 168)) {
+      toast({ title: "قيمة غير صالحة", description: "مهلة الدفع يجب أن تكون بين 1 و168 ساعة.", variant: "destructive" });
       return;
     }
     setSaving(true);
     const { error } = await supabase
       .from("platform_payment_settings")
-      .update({ ...rest, sham_cash_usd_to_syp_rate: rateValue, sham_cash_payment_window_hours: hours })
+      .update({ ...rest, sham_cash_payment_window_hours: hours })
       .eq("id", 1);
     setSaving(false);
     if (error) {
@@ -113,19 +110,6 @@ const PlatformShamCashSettings = () => {
               </div>
             </div>
             <div className="grid gap-3 md:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="sham-rate">سعر صرف الدولار لشام كاش (ل.س لكل 1$)</Label>
-                <Input
-                  id="sham-rate"
-                  dir="ltr"
-                  inputMode="decimal"
-                  value={form.rate}
-                  onChange={(e) => setForm({ ...form, rate: e.target.value.replace(/[^\d.]/g, "") })}
-                />
-                <p className="text-xs text-muted-foreground">
-                  يُستخدم فقط لحساب مبلغ شام كاش بالليرة لطلبات منتجات المنصة المسعّرة بالدولار، ويُثبَّت مع كل عملية دفع عند إنشائها.
-                </p>
-              </div>
               <div className="space-y-1.5">
                 <Label htmlFor="sham-window">مهلة الدفع (بالساعات)</Label>
                 <Input

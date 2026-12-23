@@ -4047,6 +4047,31 @@ export type Database = {
         }
         Relationships: []
       }
+      sham_cash_exchange_rates: {
+        Row: {
+          effective_from: string
+          id: string
+          previous_rate: number | null
+          set_by: string | null
+          usd_to_syp_rate: number
+        }
+        ComputedFields: never
+        Insert: {
+          effective_from?: string
+          id?: string
+          previous_rate?: number | null
+          set_by?: string | null
+          usd_to_syp_rate: number
+        }
+        Update: {
+          effective_from?: string
+          id?: string
+          previous_rate?: number | null
+          set_by?: string | null
+          usd_to_syp_rate?: number
+        }
+        Relationships: []
+      }
       sham_cash_merchant_config: {
         Row: {
           api_base_url: string | null
@@ -6041,6 +6066,7 @@ export type Database = {
         }
         Returns: Json
       }
+      sham_cash_set_exchange_rate: { Args: { _rate: number }; Returns: Json }
       sham_cash_start_payment: { Args: { _order_id: string }; Returns: Json }
       sham_cash_submit_receipt: {
         Args: {

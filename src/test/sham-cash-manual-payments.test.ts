@@ -9,6 +9,7 @@ import { Blob as NodeBlob } from "node:buffer";
 // pounds only, amount fixed on the server, and nothing is ever "paid" until the
 // owner confirms the exact amount arrived.
 const MIGRATION = "drizzle/migrations/0078_sham_cash_manual_payments.sql";
+const RATE_MIGRATION = "drizzle/migrations/0080_sham_cash_exchange_rate.sql";
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const OWNER = 1, SUPERVISOR = 2, SELLER = 3, BUYER = 4, OTHER_BUYER = 5;
 const ORDER_A = 101, ORDER_B = 102, SELLER_ORDER = 103, SYP_ORDER = 104, OTHER_ORDER = 105;
@@ -74,6 +75,7 @@ describe("Sham Cash manual payments (isolated PostgreSQL)", () => {
       GRANT USAGE ON SCHEMA public,auth,storage TO authenticated;
     `);
     await db.exec(readFileSync(MIGRATION, "utf8"));
+    await db.exec(readFileSync(RATE_MIGRATION, "utf8"));
   });
   afterAll(async () => { await db.close(); });
 
@@ -83,6 +85,7 @@ describe("Sham Cash manual payments (isolated PostgreSQL)", () => {
       ALTER TABLE sham_cash_payment_attempts DISABLE TRIGGER USER; ALTER TABLE sham_cash_payment_events DISABLE TRIGGER USER;
       DELETE FROM sham_cash_payment_events; DELETE FROM sham_cash_payment_attempts;
       ALTER TABLE sham_cash_payment_attempts ENABLE TRIGGER USER; ALTER TABLE sham_cash_payment_events ENABLE TRIGGER USER;
+      ALTER TABLE sham_cash_exchange_rates DISABLE TRIGGER USER; DELETE FROM sham_cash_exchange_rates; ALTER TABLE sham_cash_exchange_rates ENABLE TRIGGER USER;
       DELETE FROM payments; DELETE FROM orders; DELETE FROM notifications; DELETE FROM order_status_history;
       DELETE FROM storage.objects; DELETE FROM user_roles; DELETE FROM feature_flags; DELETE FROM platform_payment_settings;
       INSERT INTO user_roles VALUES ('${id(OWNER)}','super_admin'),('${id(SUPERVISOR)}','moderator'),('${id(SUPERVISOR)}','admin'),('${id(SELLER)}','vendor'),('${id(BUYER)}','customer'),('${id(OTHER_BUYER)}','customer');
@@ -299,6 +302,78 @@ describe("Sham Cash manual payments (isolated PostgreSQL)", () => {
     await expect(db.query(`DELETE FROM orders WHERE id='${id(ORDER_A)}'`)).rejects.toThrow();
     const actions = (await db.query<{ action: string }>(`SELECT action FROM sham_cash_payment_events WHERE attempt_id='${a.id}' ORDER BY created_at, action`)).rows.map((r) => r.action);
     expect(actions.sort()).toEqual(["approved", "created", "receipt_submitted"]);
+  });
+
+  const setRate = async (user: number, rate: number | null) => {
+    await asUser(user);
+    return one<any>(`SELECT public.sham_cash_set_exchange_rate(${rate ?? "NULL"}) AS r`);
+  };
+
+  it("converts dollars at the owner's rate (1 USD = 145 new pounds), including shipping and discount, rounded up to whole pounds", async () => {
+    await setRate(OWNER, 145);
+    const a = await start(BUYER, ORDER_A); // 25 + 2.5 shipping − 5 discount = 22.5 USD → 3262.5
+    expect(Number(a.amount_syp)).toBe(3263);
+    expect(Number(a.exchange_rate)).toBe(145);
+    expect(Number(a.order_total)).toBe(22.5);
+    const b = await start(BUYER, ORDER_B); // 10 USD → exactly 1450
+    expect(Number(b.amount_syp)).toBe(1450);
+  });
+
+  it("approves only the exact rounded amount that was shown and stored", async () => {
+    await setRate(OWNER, 145);
+    const a = await submitted();
+    await expect(review(OWNER, a.id, "approve", 3262.5)).rejects.toThrow(/UNDERPAYMENT/);
+    await expect(review(OWNER, a.id, "approve", 3262)).rejects.toThrow(/UNDERPAYMENT/);
+    await expect(review(OWNER, a.id, "approve", 3264)).rejects.toThrow(/OVERPAYMENT/);
+    expect(await review(OWNER, a.id, "approve", 3263)).toMatchObject({ ok: true, status: "approved" });
+  });
+
+  it("a new rate applies to new payments only; a pending payment keeps its locked rate and amount", async () => {
+    await setRate(OWNER, 145);
+    const a = await start(BUYER, ORDER_A);
+    expect(await setRate(OWNER, 150)).toMatchObject({ ok: true, changed: true });
+    const same = await start(BUYER, ORDER_A);
+    expect(same.id).toBe(a.id);
+    expect(Number(same.amount_syp)).toBe(3263);
+    expect(Number(same.exchange_rate)).toBe(145);
+    const b = await start(BUYER, ORDER_B);
+    expect(Number(b.amount_syp)).toBe(1500);
+    // a recalculated order retires the old attempt and uses the active rate
+    await asSystem();
+    await db.exec(`UPDATE orders SET total_amount = 20 WHERE id='${id(ORDER_A)}'`);
+    const fresh = await start(BUYER, ORDER_A);
+    expect(fresh.id).not.toBe(a.id);
+    expect(Number(fresh.amount_syp)).toBe(3000);
+    expect(await attemptStatus(a.id)).toBe("cancelled");
+  });
+
+  it("keeps every rate with its effective date, and only the owner can change or read it", async () => {
+    await setRate(OWNER, 145);
+    await setRate(OWNER, 150);
+    expect(await setRate(OWNER, 150)).toMatchObject({ changed: false }); // saving the same rate adds nothing
+    await asUser(OWNER);
+    const rows = (await db.query<any>(`SELECT usd_to_syp_rate, previous_rate, set_by, effective_from FROM sham_cash_exchange_rates ORDER BY effective_from, usd_to_syp_rate`)).rows;
+    expect(rows.map((r) => Number(r.usd_to_syp_rate))).toEqual([11000, 145, 150]);
+    expect(Number(rows[2].previous_rate)).toBe(145);
+    expect(rows[2].set_by).toBe(id(OWNER));
+    expect(rows[2].effective_from).toBeTruthy();
+    for (const user of [SUPERVISOR, SELLER, BUYER]) {
+      await expect(setRate(user, 1)).rejects.toThrow(/NOT_AUTHORIZED/);
+      expect((await db.query(`SELECT 1 FROM sham_cash_exchange_rates`)).rows).toHaveLength(0);
+    }
+    await expect(setRate(OWNER, 0)).rejects.toThrow(/INVALID_RATE/);
+    await expect(setRate(OWNER, null)).rejects.toThrow(/INVALID_RATE/);
+    await asSystem();
+    await expect(db.query(`DELETE FROM sham_cash_exchange_rates`)).rejects.toThrow(/SHAM_CASH_HISTORY_IMMUTABLE/);
+    expect(Number(await one(`SELECT sham_cash_usd_to_syp_rate AS r FROM platform_payment_settings`))).toBe(150);
+  });
+
+  it("the rate never changes an order's own saved total or currency", async () => {
+    await setRate(OWNER, 145);
+    await start(BUYER, ORDER_A);
+    const o = await sysOne<any>(`SELECT jsonb_build_object('t',total_amount,'c',currency) AS r FROM orders WHERE id='${id(ORDER_A)}'`);
+    expect(o).toEqual({ t: 22.5, c: "USD" });
+    expect(await sysOne<any>(`SELECT jsonb_build_object('a',amount,'c',currency) AS r FROM payments WHERE order_id='${id(ORDER_A)}'`)).toEqual({ a: 22.5, c: "USD" });
   });
 
   it("lists payments for the owner with the order, amount, receipt and reference", async () => {

@@ -223,7 +223,7 @@ const ShamCashPayments = () => {
                     <p>المبلغ المطلوب: <span className="font-extrabold text-primary">{formatSyp(r.amount_syp)}</span></p>
                     <p className="text-muted-foreground">
                       إجمالي الطلب: {formatPrice(r.order_total, r.order_currency)}
-                      {r.order_currency !== "SYP" && <> × {Number(r.exchange_rate).toLocaleString("en-US")}</>}
+                      {r.order_currency !== "SYP" && <> × {Number(r.exchange_rate).toLocaleString("en-US")} — {new Date(r.created_at).toLocaleString("ar-SY", { dateStyle: "medium", timeStyle: "short" })}</>}
                     </p>
                     <p>رقم العملية من العميل: <span dir="ltr" className="font-semibold">{r.transaction_reference || "—"}</span></p>
                     <p>مرجع المنصة: <span dir="ltr">{r.payment_reference}</span></p>

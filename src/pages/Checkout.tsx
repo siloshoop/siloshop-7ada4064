@@ -1125,6 +1125,11 @@ const Checkout = () => {
                             {shamSettings.instructions && (
                               <p className="text-muted-foreground">{shamSettings.instructions}</p>
                             )}
+                            {orderCurrency !== "SYP" && (
+                              <p className="text-muted-foreground">
+                                المبلغ المطلوب تحويله يُحسب بالليرة السورية ويظهر في صفحة الدفع بعد تأكيد الطلب.
+                              </p>
+                            )}
                           </div>
                         ) : (
                           <p className="text-muted-foreground">

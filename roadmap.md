@@ -4,7 +4,7 @@
 - [x] Inspected existing payment flow: create_order already assigns Sham Cash only to platform orders; added additive attempts/history tables, owner review, private receipts, order-change handling. Seller/COD/shipping flows untouched; future API functions kept.
 - [x] Customer payment page (original QR, holder name, fixed SYP amount, order number, receipt + reference) and owner review screen (approve only with exact received amount, reject with reason, amount mismatch, review, history).
 - [x] 27 new tests (20 isolated database rules covering the document's scenarios, 3 page, 4 helper); all 479 tests pass. Feature stays off (flag off, settings inactive); no production orders or payments created.
-- [ ] Dollar-to-lira rate for Sham Cash (blocked: question sent; all 200 platform products are priced in USD and the store has no rate).
+- [x] Owner exchange-rate control: starting rate 1 USD = 145 new SYP saved, owner-only save/activate with permanent history, pending payments keep their locked rate; 5 more isolated database tests (25 total). Owner rate screen not opened in a browser (no owner session).
 - [ ] Live end-to-end run (real order, upload, owner approval), QR scan on real phones, Android app: not done — needs the owner's go-ahead to switch Sham Cash on and a real Sham Cash transfer.
 
 ## New, Used and Wholesale sections

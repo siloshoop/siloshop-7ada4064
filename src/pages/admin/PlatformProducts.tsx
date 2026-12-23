@@ -17,6 +17,7 @@ import { Loader2, Plus, Upload, Edit2, Trash2, Package, Settings2, Search, Eye }
 import PlatformProductImport from "@/components/admin/PlatformProductImport";
 import CategoriesBrandsManager from "@/components/admin/CategoriesBrandsManager";
 import PlatformShamCashSettings from "@/components/admin/PlatformShamCashSettings";
+import ShamCashExchangeRate from "@/components/admin/ShamCashExchangeRate";
 import TurkishProductsSettings from "@/components/admin/TurkishProductsSettings";
 import FeatureFlagsManager from "@/components/admin/FeatureFlagsManager";
 import ShamCashMerchantConfig from "@/components/admin/ShamCashMerchantConfig";
@@ -166,6 +167,7 @@ const PlatformProducts = () => {
           <FeatureFlagsManager />
           <TurkishProductsSettings />
           <PlatformShamCashSettings />
+          <ShamCashExchangeRate />
         </div>
 
         <div className="mb-4">

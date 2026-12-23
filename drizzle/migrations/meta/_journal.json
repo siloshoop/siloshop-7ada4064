@@ -561,6 +561,20 @@
       "when": 1798055004750,
       "tag": "0079_sham_cash_tighten_table_access",
       "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1798055496965,
+      "tag": "0080_sham_cash_exchange_rate",
+      "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1798055615658,
+      "tag": "0081_sham_cash_rate_history_access",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,7 @@
 import AdminLayout from "@/components/admin/AdminLayout";
 import ShamCashMerchantConfig from "@/components/admin/ShamCashMerchantConfig";
 import PlatformShamCashSettings from "@/components/admin/PlatformShamCashSettings";
+import ShamCashExchangeRate from "@/components/admin/ShamCashExchangeRate";
 
 const ShamCashSettings = () => (
   <AdminLayout
@@ -10,6 +11,7 @@ const ShamCashSettings = () => (
     <div className="space-y-6">
       <ShamCashMerchantConfig />
       <PlatformShamCashSettings />
+      <ShamCashExchangeRate />
     </div>
   </AdminLayout>
 );

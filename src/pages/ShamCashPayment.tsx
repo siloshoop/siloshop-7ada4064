@@ -19,7 +19,6 @@ import {
   SHAM_CASH_STATUS_LABELS, formatSyp, receiptFileProblem, receiptStoragePath, shamCashErrorMessage,
   type ShamCashPaymentView,
 } from "@/lib/shamCash";
-import { formatPrice } from "@/lib/currency";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const dateTime = (iso: string) => new Date(iso).toLocaleString("ar-SY", { dateStyle: "medium", timeStyle: "short" });
@@ -164,11 +163,7 @@ const ShamCashPayment = () => {
                 <div className="rounded-lg border bg-muted/40 p-3 text-center">
                   <p className="text-muted-foreground">المبلغ المطلوب تحويله</p>
                   <p className="text-2xl font-extrabold text-primary" data-testid="sham-cash-amount">{formatSyp(data.amount_syp)}</p>
-                  {data.order_currency !== "SYP" && (
-                    <p className="text-xs text-muted-foreground mt-1">
-                      إجمالي الطلب {formatPrice(data.order_total, data.order_currency)} × سعر الصرف {Number(data.exchange_rate).toLocaleString("en-US")} — حُسب في {dateTime(data.amount_calculated_at)}
-                    </p>
-                  )}
+                  <p className="text-xs text-muted-foreground mt-1">بالليرة السورية الجديدة — ثُبّت في {dateTime(data.amount_calculated_at)}</p>
                 </div>
                 <p className="text-xs text-muted-foreground">
                   مرجع عملية الدفع: <span dir="ltr" className="font-semibold">{data.payment_reference}</span>

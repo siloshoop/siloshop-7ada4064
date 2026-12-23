@@ -5,6 +5,9 @@
 - [x] Customer payment page (original QR, holder name, fixed SYP amount, order number, receipt + reference) and owner review screen (approve only with exact received amount, reject with reason, amount mismatch, review, history).
 - [x] 27 new tests (20 isolated database rules covering the document's scenarios, 3 page, 4 helper); all 479 tests pass. Feature stays off (flag off, settings inactive); no production orders or payments created.
 - [x] Owner exchange-rate control: starting rate 1 USD = 145 new SYP saved, owner-only save/activate with permanent history, pending payments keep their locked rate; 5 more isolated database tests (25 total). Owner rate screen not opened in a browser (no owner session).
+- [x] Pre-activation safeguards: order lines/shipping/discount must add up before an amount is issued, SYP-priced orders refused (denomination unknown), tenfold rate change needs confirmation, Sham Cash can only become paid through owner approval. 27 isolated database tests; 486 tests pass.
+- [x] Real owner session: rate card shows 145 + history, same-value save accepted, x100 change refused then cancelled, review screen loads; real backend refuses visitors and a signed-in non-owner. Customer page checked in the real app at phone size with a simulated payment answer; QR decodes from the screenshot. No production rows created or changed.
+- [ ] Activation: owner must review the report and authorize; Sham Cash stays off until then.
 - [ ] Live end-to-end run (real order, upload, owner approval), QR scan on real phones, Android app: not done — needs the owner's go-ahead to switch Sham Cash on and a real Sham Cash transfer.
 
 ## New, Used and Wholesale sections

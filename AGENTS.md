@@ -42,3 +42,4 @@
 - Storage removal needs an owner-scoped SELECT policy beside DELETE, or it no-ops.
 - Product previews reuse Product (/product/:id/preview) with RLS reads and no view/cart/compare writes.
 - listing_section (new default) splits sections; wholesale prices only via line_pricing/quote_listing_price; triggers guard subcategory trees.
+- Seller listing writes (products RLS, product_can_manage, seller product RPCs, deals, discounts) require public.is_active_seller (approved, non-suspended application), never profiles.role alone.

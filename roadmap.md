@@ -7,8 +7,10 @@
 - [x] Owner exchange-rate control: starting rate 1 USD = 145 new SYP saved, owner-only save/activate with permanent history, pending payments keep their locked rate; 5 more isolated database tests (25 total). Owner rate screen not opened in a browser (no owner session).
 - [x] Pre-activation safeguards: order lines/shipping/discount must add up before an amount is issued, SYP-priced orders refused (denomination unknown), tenfold rate change needs confirmation, Sham Cash can only become paid through owner approval. 27 isolated database tests; 486 tests pass.
 - [x] Real owner session: rate card shows 145 + history, same-value save accepted, x100 change refused then cancelled, review screen loads; real backend refuses visitors and a signed-in non-owner. Customer page checked in the real app at phone size with a simulated payment answer; QR decodes from the screenshot. No production rows created or changed.
-- [ ] Activation: owner must review the report and authorize; Sham Cash stays off until then.
-- [ ] Live end-to-end run (real order, upload, owner approval), QR scan on real phones, Android app: not done — needs the owner's go-ahead to switch Sham Cash on and a real Sham Cash transfer.
+- [x] Activation: switched on 23 Dec by the owner's order; builds that do not send sham_cash_qr_v1 are refused on the server; rate 145, no payments yet, no platform product published (owner publishes, never the agent).
+- [ ] Signed Android 1.0.2 (code 17) bundle: blocked — needs the owner's upload keystore on a computer with Android Studio; cannot be built or signed here.
+- [ ] Owner confirms the QR beneficiary in the Sham Cash app and completes one real payment test (order, receipt, approval) on the website and the new Android build; nothing counts as verified before that.
+- [ ] Review the deep security scan started 23 Dec 21:47 UTC (17 earlier warnings) for any effect on payments, customer access or the rest of the store.
 
 ## New, Used and Wholesale sections
 - [x] Listing section/condition/governorate on shared seller/owner forms, product page, cards, seller/admin filters and new order receipts; all 138 existing products remain New.

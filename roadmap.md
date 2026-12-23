@@ -365,3 +365,11 @@
 ## Native push (Trendyol-style)
 - [x] Chat, offers/coupons (opt-out via «العروض الترويجية» + own switch), seller sale alerts open seller orders, one device alert per chat/order, no double alert while app/site is open, owner can send «عرض أو كوبون».
 - [ ] Live delivery tests (foreground/background/closed, Android device) — blocked: Firebase connection + android/app/google-services.json + app rebuild.
+
+## Sham Cash go-live (owner authorized Dec 24, only after all critical checks pass)
+- [x] Pre-activation checks from here: 486 tests, quick security scan clean, live settings and access rules read (nothing changed).
+- [ ] Deep security scan result (started Dec 24).
+- [ ] New Android build containing the Sham Cash payment page, installed/published (blocked: owner's build; versionCode 16 predates the page).
+- [ ] QR scanned with the real Sham Cash app, beneficiary confirmed (blocked: owner's phone).
+- [ ] Owner publishes the SiloShop-owned products to sell (all 200 are hidden today).
+- [ ] Switch Sham Cash on and run one real order end to end (blocked: the three items above and owner's go-ahead).

@@ -1,5 +1,12 @@
 # Production readiness audit
 
+## Sham Cash manual payment verification (platform products only)
+- [x] Inspected existing payment flow: create_order already assigns Sham Cash only to platform orders; added additive attempts/history tables, owner review, private receipts, order-change handling. Seller/COD/shipping flows untouched; future API functions kept.
+- [x] Customer payment page (original QR, holder name, fixed SYP amount, order number, receipt + reference) and owner review screen (approve only with exact received amount, reject with reason, amount mismatch, review, history).
+- [x] 27 new tests (20 isolated database rules covering the document's scenarios, 3 page, 4 helper); all 479 tests pass. Feature stays off (flag off, settings inactive); no production orders or payments created.
+- [ ] Dollar-to-lira rate for Sham Cash (blocked: question sent; all 200 platform products are priced in USD and the store has no rate).
+- [ ] Live end-to-end run (real order, upload, owner approval), QR scan on real phones, Android app: not done — needs the owner's go-ahead to switch Sham Cash on and a real Sham Cash transfer.
+
 ## New, Used and Wholesale sections
 - [x] Listing section/condition/governorate on shared seller/owner forms, product page, cards, seller/admin filters and new order receipts; all 138 existing products remain New.
 - [x] Wholesale unit price, minimum and quantity-tier prices enforced in server pricing (cart/checkout/create_order).

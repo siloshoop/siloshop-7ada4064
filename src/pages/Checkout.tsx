@@ -645,7 +645,8 @@ const Checkout = () => {
 
       // Payment record is created automatically by create_order with the
       // method enforced server-side. Send the customer straight to their orders.
-      navigate("/orders");
+      // Sham Cash orders continue on the payment page (QR, exact amount, receipt).
+      navigate(paymentMethod === "sham_cash" ? `/orders/${order.id}/sham-cash` : "/orders");
     } catch (error) {
       const message = String(error?.message || "");
       if (message.includes("محافظة") || message.includes("محافظات")) {

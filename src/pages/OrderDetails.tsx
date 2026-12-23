@@ -293,6 +293,13 @@ const OrderDetails = () => {
             {order.phone && <p className="flex items-center gap-2" dir="ltr"><Phone className="h-4 w-4 text-muted-foreground" />{order.phone}</p>}
             {order.notes && <p className="text-muted-foreground bg-muted/50 p-2 rounded">{order.notes}</p>}
             <p className="flex items-center gap-2"><Receipt className="h-4 w-4 text-muted-foreground" />طريقة الدفع: <span className="font-semibold">{paymentMethodLabel}</span></p>
+            {order.payment_method === "sham_cash" && !order.parent_order_id && (
+              <Button asChild size="sm" variant={order.payment_status === "paid" ? "outline" : "default"}>
+                <Link to={`/orders/${order.id}/sham-cash`}>
+                  {order.payment_status === "paid" ? "تفاصيل دفع شام كاش" : "إتمام الدفع عبر شام كاش"}
+                </Link>
+              </Button>
+            )}
             {order.confirmed_at && (
               <p className="flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-muted-foreground" />

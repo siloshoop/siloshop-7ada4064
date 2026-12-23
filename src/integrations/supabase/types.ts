@@ -2441,6 +2441,8 @@ export type Database = {
           sham_cash_account_name: string
           sham_cash_account_number: string
           sham_cash_enabled: boolean
+          sham_cash_payment_window_hours: number
+          sham_cash_usd_to_syp_rate: number | null
           shipping_fee: number
           updated_at: string
         }
@@ -2457,6 +2459,8 @@ export type Database = {
           sham_cash_account_name?: string
           sham_cash_account_number?: string
           sham_cash_enabled?: boolean
+          sham_cash_payment_window_hours?: number
+          sham_cash_usd_to_syp_rate?: number | null
           shipping_fee?: number
           updated_at?: string
         }
@@ -2472,6 +2476,8 @@ export type Database = {
           sham_cash_account_name?: string
           sham_cash_account_number?: string
           sham_cash_enabled?: boolean
+          sham_cash_payment_window_hours?: number
+          sham_cash_usd_to_syp_rate?: number | null
           shipping_fee?: number
           updated_at?: string
         }
@@ -4078,6 +4084,147 @@ export type Database = {
         }
         Relationships: []
       }
+      sham_cash_payment_attempts: {
+        Row: {
+          admin_notes: string | null
+          amount_calculated_at: string
+          amount_snapshot: NonNullable<Json>
+          amount_syp: number
+          created_at: string
+          customer_id: string
+          exchange_rate: number
+          expires_at: string
+          id: string
+          order_currency: string
+          order_id: string
+          order_total: number
+          payment_reference: string
+          receipt_fingerprint: string | null
+          receipt_path: string | null
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          submitted_at: string | null
+          transaction_reference: string | null
+          transaction_reference_norm: string | null
+          updated_at: string
+          verification_source: string
+          verified_amount_syp: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          admin_notes?: string | null
+          amount_calculated_at?: string
+          amount_snapshot?: NonNullable<Json>
+          amount_syp: number
+          created_at?: string
+          customer_id: string
+          exchange_rate: number
+          expires_at: string
+          id?: string
+          order_currency: string
+          order_id: string
+          order_total: number
+          payment_reference: string
+          receipt_fingerprint?: string | null
+          receipt_path?: string | null
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          submitted_at?: string | null
+          transaction_reference?: string | null
+          transaction_reference_norm?: string | null
+          updated_at?: string
+          verification_source?: string
+          verified_amount_syp?: number | null
+        }
+        Update: {
+          admin_notes?: string | null
+          amount_calculated_at?: string
+          amount_snapshot?: NonNullable<Json>
+          amount_syp?: number
+          created_at?: string
+          customer_id?: string
+          exchange_rate?: number
+          expires_at?: string
+          id?: string
+          order_currency?: string
+          order_id?: string
+          order_total?: number
+          payment_reference?: string
+          receipt_fingerprint?: string | null
+          receipt_path?: string | null
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          submitted_at?: string | null
+          transaction_reference?: string | null
+          transaction_reference_norm?: string | null
+          updated_at?: string
+          verification_source?: string
+          verified_amount_syp?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sham_cash_payment_attempts_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sham_cash_payment_events: {
+        Row: {
+          action: string
+          actor_id: string | null
+          actor_role: string
+          attempt_id: string
+          created_at: string
+          details: NonNullable<Json>
+          from_status: string | null
+          id: string
+          order_id: string
+          to_status: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          actor_role: string
+          attempt_id: string
+          created_at?: string
+          details?: NonNullable<Json>
+          from_status?: string | null
+          id?: string
+          order_id: string
+          to_status?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          actor_role?: string
+          attempt_id?: string
+          created_at?: string
+          details?: NonNullable<Json>
+          from_status?: string | null
+          id?: string
+          order_id?: string
+          to_status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sham_cash_payment_events_attempt_id_fkey"
+            columns: ["attempt_id"]
+            isOneToOne: false
+            referencedRelation: "sham_cash_payment_attempts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shipping_details: {
         Row: {
           created_at: string
@@ -4878,6 +5025,10 @@ export type Database = {
           submitted_at: string
           user_id: string
         }[]
+      }
+      admin_list_sham_cash_payments: {
+        Args: { _limit: number; _offset: number; _status: string }
+        Returns: Json
       }
       admin_moderate_product: {
         Args: {
@@ -5859,6 +6010,43 @@ export type Database = {
           _order_id: string
           _provider_reference?: string
           _succeeded: boolean
+        }
+        Returns: Json
+      }
+      sham_cash_attempt_view: { Args: { _id: string }; Returns: Json }
+      sham_cash_expire_stale: {
+        Args: { _order_id: string }
+        Returns: undefined
+      }
+      sham_cash_get_payment: { Args: { _order_id: string }; Returns: Json }
+      sham_cash_log: {
+        Args: {
+          _action: string
+          _attempt: string
+          _details: Json
+          _from: string
+          _order: string
+          _role: string
+          _to: string
+        }
+        Returns: undefined
+      }
+      sham_cash_review_payment: {
+        Args: {
+          _attempt_id: string
+          _decision: string
+          _notes: string
+          _reason: string
+          _verified_amount: number
+        }
+        Returns: Json
+      }
+      sham_cash_start_payment: { Args: { _order_id: string }; Returns: Json }
+      sham_cash_submit_receipt: {
+        Args: {
+          _attempt_id: string
+          _receipt_path: string
+          _transaction_reference: string
         }
         Returns: Json
       }

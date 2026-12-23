@@ -10,7 +10,7 @@
 - [x] Activation: switched on 23 Dec by the owner's order; builds that do not send sham_cash_qr_v1 are refused on the server; rate 145, no payments yet, no platform product published (owner publishes, never the agent).
 - [ ] Signed Android 1.0.2 (code 17) bundle: blocked — needs the owner's upload keystore on a computer with Android Studio; cannot be built or signed here.
 - [ ] Owner confirms the QR beneficiary in the Sham Cash app and completes one real payment test (order, receipt, approval) on the website and the new Android build; nothing counts as verified before that.
-- [ ] Review the deep security scan started 23 Dec 21:47 UTC (17 earlier warnings) for any effect on payments, customer access or the rest of the store.
+- [x] Deep security scan of 23 Dec reviewed: 35 warnings (17 earlier + 18 new), no critical, none on Sham Cash records; reported to the owner. Fixes wait for the owner's choice.
 
 ## New, Used and Wholesale sections
 - [x] Listing section/condition/governorate on shared seller/owner forms, product page, cards, seller/admin filters and new order receipts; all 138 existing products remain New.

@@ -6,6 +6,28 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+// Browser push services this function may post to. A saved subscription that
+// points anywhere else is skipped, so it can never be used to reach other hosts.
+const PUSH_HOSTS = [
+  "fcm.googleapis.com",
+  "android.googleapis.com",
+  "updates.push.services.mozilla.com",
+  "notify.windows.com",
+  "push.apple.com",
+];
+const isPushServiceUrl = (endpoint: unknown): boolean => {
+  try {
+    const u = new URL(String(endpoint));
+    return u.protocol === "https:" && PUSH_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith(`.${h}`));
+  } catch {
+    return false;
+  }
+};
+// Notifications only ever open a page of this site.
+const safePath = (value: unknown): string =>
+  typeof value === "string" && /^\/(?![\/\\])[^\\\s]*$/.test(value) ? value : "/notifications";
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 // Web Push implementation for Deno
 async function sendWebPush(
   subscription: { endpoint: string; keys: { p256dh: string; auth: string } },
@@ -116,7 +138,18 @@ serve(async (req) => {
       );
     }
 
-    const { userId, title, message, url, brandId } = await req.json();
+    const input = await req.json().catch(() => null);
+    const userId = input?.userId;
+    const title = typeof input?.title === "string" ? input.title.trim().slice(0, 120) : "";
+    const message = typeof input?.message === "string" ? input.message.trim().slice(0, 400) : "";
+    const url = safePath(input?.url);
+    const brandId = typeof input?.brandId === "string" && UUID_RE.test(input.brandId) ? input.brandId : undefined;
+    if (typeof userId !== "string" || !UUID_RE.test(userId) || !title) {
+      return new Response(
+        JSON.stringify({ error: "Invalid payload" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
 
     // Get user's push subscriptions
     const { data: subscriptions, error: subError } = await supabase
@@ -145,6 +178,9 @@ serve(async (req) => {
 
     const results = await Promise.allSettled(
       subscriptions.map(async (sub) => {
+        if (!isPushServiceUrl(sub.endpoint)) {
+          return { success: false, error: "endpoint_not_allowed" };
+        }
         try {
           const response = await sendWebPush(
             {

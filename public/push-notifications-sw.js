@@ -30,7 +30,8 @@ self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   if (event.action === "close") return;
   const raw = event.notification.data && event.notification.data.url;
-  const path = typeof raw === "string" && raw.startsWith("/") && !raw.startsWith("//") ? raw : "/notifications";
+  // Same-site paths only: "/\\host" and "//host" would otherwise leave the site.
+  const path = typeof raw === "string" && /^\/(?![\/\\])[^\\\s]*$/.test(raw) ? raw : "/notifications";
   const target = new URL(path, self.location.origin).href;
   event.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
     const existing = clientList.find((client) => client.url === target && "focus" in client);

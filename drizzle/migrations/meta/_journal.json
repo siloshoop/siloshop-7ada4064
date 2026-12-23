@@ -596,6 +596,13 @@
       "when": 1798061611695,
       "tag": "0084_sham_cash_supported_app_versions_only",
       "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "7",
+      "when": 1798063328158,
+      "tag": "0085_security_hardening_accounts_orders_privacy",
+      "breakpoints": true
     }
   ]
 }

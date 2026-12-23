@@ -11,6 +11,11 @@
 - [ ] Signed Android 1.0.2 (code 17) bundle: blocked — needs the owner's upload keystore on a computer with Android Studio; cannot be built or signed here.
 - [ ] Owner confirms the QR beneficiary in the Sham Cash app and completes one real payment test (order, receipt, approval) on the website and the new Android build; nothing counts as verified before that.
 - [x] Deep security scan of 23 Dec reviewed: 35 warnings (17 earlier + 18 new), no critical, none on Sham Cash records; reported to the owner. Fixes wait for the owner's choice.
+- [x] 24 Dec: seller-controlled wording removed from order-status emails (allowlisted statuses that match the saved order, escaped, seller notes labelled); 19 of 35 warnings fixed (suspended/banned accounts, former staff, coupon details, ratings, tracking flag, deals, ad rows, finished-order cancel, deletion/contact limits, favorites, push endpoints and links); 11 isolated tests.
+- [x] 24 Dec: two self-cancelling live trials of the whole Sham Cash flow (order, pound amount, receipt, owner approve/reject, refusals for customer, supervisor, other customer, wrong amounts, old app); nothing saved.
+- [ ] 16 warnings left open on purpose (staff-only duplicate alerts and return/reopen decisions, alert trigger by notification id, sign-up code attempts, activity-log connection details, readable hidden categories/options, archived photos, chat last-seen/archived flags): owner decides.
+- [ ] google-services.json: only the owner can download it from Firebase (Android app com.siloshop.app); the build applies it automatically when present at android/app/.
+- [ ] Website publish needed for the notification-link fix in the browser alert worker (server side already live).
 
 ## New, Used and Wholesale sections
 - [x] Listing section/condition/governorate on shared seller/owner forms, product page, cards, seller/admin filters and new order receipts; all 138 existing products remain New.

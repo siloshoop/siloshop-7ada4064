@@ -5358,6 +5358,10 @@ export type Database = {
         }
         Returns: Json
       }
+      current_account_restricted: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       daily_revenue_by_currency: {
         Args: { _days?: number; _scope?: string }
         Returns: Json

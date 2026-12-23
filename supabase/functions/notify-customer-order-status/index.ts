@@ -23,18 +23,31 @@ interface OrderStatusPayload {
   notes?: string;
 }
 
-const getStatusLabel = (status: string): string => {
-  const statusMap: Record<string, string> = {
-    pending: "قيد الانتظار",
-    confirmed: "تم التأكيد",
-    processing: "قيد المعالجة",
-    shipped: "تم الشحن",
-    out_for_delivery: "تم تسليم الطلب إلى مركز الشحن",
-    delivered: "تم التوصيل",
-    cancelled: "ملغى",
-  };
-  return statusMap[status] || status;
+// Only these saved order statuses can appear in an email; anything else is refused,
+// so the caller can never choose the wording the customer reads.
+const STATUS_LABELS: Record<string, string> = {
+  pending: "قيد الانتظار",
+  confirmed: "تم التأكيد",
+  processing: "قيد المعالجة",
+  preparing: "قيد التجهيز",
+  ready_for_shipping: "جاهز للشحن",
+  shipped: "تم الشحن",
+  out_for_delivery: "تم تسليم الطلب إلى مركز الشحن",
+  delivered: "تم التوصيل",
+  completed: "تم الاستلام",
+  cancelled: "ملغى",
+  return_requested: "طلب إرجاع",
+  returning: "قيد الإرجاع",
+  returned: "مرتجع",
+  refunded: "تم استرداد المبلغ",
 };
+const MAX_NOTE_LENGTH = 500;
+const normalizeStatus = (status: unknown): string => {
+  const s = String(status ?? "").trim().toLowerCase();
+  return s === "processing" ? "preparing" : s;
+};
+
+const getStatusLabel = (status: string): string => STATUS_LABELS[status] ?? "";
 
 const getStatusColor = (status: string): string => {
   const colorMap: Record<string, string> = {
@@ -95,9 +108,12 @@ const handler = async (req: Request): Promise<Response> => {
     }
     const callerId = claimsData.claims.sub as string;
 
-    const { order_id, new_status, notes }: OrderStatusPayload = await req.json();
+    const body = (await req.json().catch(() => null)) as Partial<OrderStatusPayload> | null;
+    const order_id = typeof body?.order_id === "string" ? body.order_id : "";
+    const new_status = typeof body?.new_status === "string" ? body.new_status.trim().toLowerCase() : "";
+    const notes = typeof body?.notes === "string" ? body.notes.trim().slice(0, MAX_NOTE_LENGTH) : "";
 
-    if (!order_id || !new_status) {
+    if (!/^[0-9a-f-]{36}$/i.test(order_id) || !STATUS_LABELS[new_status]) {
       return new Response(
         JSON.stringify({ error: "Invalid payload" }),
         { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
@@ -109,12 +125,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     // --- Authorization: caller must be admin OR a vendor with an item in this order ---
     const [{ data: isAdminRole }, { data: vendorItem }] = await Promise.all([
-      supabase
-        .from("user_roles")
-        .select("user_id")
-        .eq("user_id", callerId)
-        .eq("role", "admin")
-        .maybeSingle(),
+      supabase.rpc("has_role", { _user_id: callerId, _role: "admin" }),
       supabase
         .from("order_items")
         .select("id")
@@ -140,7 +151,9 @@ const handler = async (req: Request): Promise<Response> => {
         currency,
         shipping_address,
         customer_id,
-        courier_name
+        courier_name,
+        status,
+        parent_order_id
       `)
       .eq("id", order_id)
       .single();
@@ -150,6 +163,22 @@ const handler = async (req: Request): Promise<Response> => {
       return new Response(
         JSON.stringify({ message: "Order not found" }),
         { status: 404, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    // The email may only announce a status this order (or one of its seller
+    // parts) really has now; a made-up or outdated status is never sent.
+    const { data: relatedOrders } = await supabase
+      .from("orders")
+      .select("status")
+      .or(`parent_order_id.eq.${order_id}${order.parent_order_id ? `,id.eq.${order.parent_order_id}` : ""}`);
+    const savedStatuses = new Set(
+      [order.status, ...(relatedOrders ?? []).map((o: { status: string }) => o.status)].map(normalizeStatus),
+    );
+    if (!savedStatuses.has(normalizeStatus(new_status))) {
+      return new Response(
+        JSON.stringify({ error: "Status does not match the order" }),
+        { status: 409, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
     }
 
@@ -201,7 +230,7 @@ const handler = async (req: Request): Promise<Response> => {
     if (notes) {
       notesHtml = `
         <div style="background-color: #fefce8; border-radius: 8px; padding: 15px; margin: 20px 0; border-right: 4px solid #eab308;">
-          <p style="margin: 0;"><strong>ملاحظات:</strong> ${esc(notes)}</p>
+          <p style="margin: 0;"><strong>${isAdminRole ? "ملاحظات" : "ملاحظات البائع"}:</strong> ${esc(notes)}</p>
         </div>
       `;
     }
@@ -250,7 +279,7 @@ const handler = async (req: Request): Promise<Response> => {
                 <p>نود إعلامك بأن حالة طلبك قد تم تحديثها:</p>
                 
                 <div style="text-align: center; margin: 25px 0;">
-                  <span class="status-badge">${statusLabel}</span>
+                  <span class="status-badge">${esc(statusLabel)}</span>
                 </div>
 
                 <div class="order-info">

@@ -161,7 +161,7 @@ const ShamCashPayment = () => {
                   </Badge>
                 </div>
                 <div className="rounded-lg border bg-muted/40 p-3 text-center">
-                  <p className="text-muted-foreground">المبلغ المطلوب تحويله</p>
+                  <p className="text-muted-foreground">المبلغ المطلوب تحويله (ليرة سورية جديدة)</p>
                   <p className="text-2xl font-extrabold text-primary" data-testid="sham-cash-amount">{formatSyp(data.amount_syp)}</p>
                   <p className="text-xs text-muted-foreground mt-1">بالليرة السورية الجديدة — ثُبّت في {dateTime(data.amount_calculated_at)}</p>
                 </div>

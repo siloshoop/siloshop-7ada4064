@@ -6066,7 +6066,10 @@ export type Database = {
         }
         Returns: Json
       }
-      sham_cash_set_exchange_rate: { Args: { _rate: number }; Returns: Json }
+      sham_cash_set_exchange_rate: {
+        Args: { _confirm_large_change?: boolean; _rate: number }
+        Returns: Json
+      }
       sham_cash_start_payment: { Args: { _order_id: string }; Returns: Json }
       sham_cash_submit_receipt: {
         Args: {

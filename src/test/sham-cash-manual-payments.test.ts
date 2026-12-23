@@ -10,6 +10,7 @@ import { Blob as NodeBlob } from "node:buffer";
 // owner confirms the exact amount arrived.
 const MIGRATION = "drizzle/migrations/0078_sham_cash_manual_payments.sql";
 const RATE_MIGRATION = "drizzle/migrations/0080_sham_cash_exchange_rate.sql";
+const SAFEGUARDS_MIGRATION = "drizzle/migrations/0082_sham_cash_safeguards.sql";
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const OWNER = 1, SUPERVISOR = 2, SELLER = 3, BUYER = 4, OTHER_BUYER = 5;
 const ORDER_A = 101, ORDER_B = 102, SELLER_ORDER = 103, SYP_ORDER = 104, OTHER_ORDER = 105;
@@ -65,6 +66,7 @@ describe("Sham Cash manual payments (isolated PostgreSQL)", () => {
       CREATE TABLE platform_payment_settings(id int PRIMARY KEY DEFAULT 1, sham_cash_account_name text NOT NULL DEFAULT '', sham_cash_account_number text NOT NULL DEFAULT '', instructions text NOT NULL DEFAULT '', is_active boolean NOT NULL DEFAULT true, sham_cash_enabled boolean NOT NULL DEFAULT true);
       CREATE TABLE orders(id uuid PRIMARY KEY, customer_id uuid, parent_order_id uuid, order_kind text, payment_method text, payment_status text DEFAULT 'pending', status text DEFAULT 'pending', total_amount numeric, subtotal_amount numeric DEFAULT 0, shipping_amount numeric DEFAULT 0, tax_amount numeric DEFAULT 0, discount_amount numeric DEFAULT 0, currency text, order_number text, phone text, updated_at timestamptz DEFAULT now());
       CREATE TABLE payments(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid, payment_method text, payment_status text DEFAULT 'pending', amount numeric, currency text, provider_reference text, failure_reason text, payment_details jsonb, updated_at timestamptz DEFAULT now());
+      CREATE TABLE order_items(order_id uuid, price numeric, quantity int, subtotal numeric);
       CREATE TABLE order_status_history(order_id uuid,status text,from_status text,notes text,changed_by_role text,is_override boolean);
       CREATE TABLE notifications(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, title text, message text, type text, related_id uuid, staff_event_key text);
       CREATE UNIQUE INDEX notifications_staff_event ON notifications(user_id, staff_event_key) WHERE staff_event_key IS NOT NULL;
@@ -76,6 +78,7 @@ describe("Sham Cash manual payments (isolated PostgreSQL)", () => {
     `);
     await db.exec(readFileSync(MIGRATION, "utf8"));
     await db.exec(readFileSync(RATE_MIGRATION, "utf8"));
+    await db.exec(readFileSync(SAFEGUARDS_MIGRATION, "utf8"));
   });
   afterAll(async () => { await db.close(); });
 
@@ -86,7 +89,7 @@ describe("Sham Cash manual payments (isolated PostgreSQL)", () => {
       DELETE FROM sham_cash_payment_events; DELETE FROM sham_cash_payment_attempts;
       ALTER TABLE sham_cash_payment_attempts ENABLE TRIGGER USER; ALTER TABLE sham_cash_payment_events ENABLE TRIGGER USER;
       ALTER TABLE sham_cash_exchange_rates DISABLE TRIGGER USER; DELETE FROM sham_cash_exchange_rates; ALTER TABLE sham_cash_exchange_rates ENABLE TRIGGER USER;
-      DELETE FROM payments; DELETE FROM orders; DELETE FROM notifications; DELETE FROM order_status_history;
+      DELETE FROM payments; DELETE FROM order_items; DELETE FROM orders; DELETE FROM notifications; DELETE FROM order_status_history;
       DELETE FROM storage.objects; DELETE FROM user_roles; DELETE FROM feature_flags; DELETE FROM platform_payment_settings;
       INSERT INTO user_roles VALUES ('${id(OWNER)}','super_admin'),('${id(SUPERVISOR)}','moderator'),('${id(SUPERVISOR)}','admin'),('${id(SELLER)}','vendor'),('${id(BUYER)}','customer'),('${id(OTHER_BUYER)}','customer');
       INSERT INTO feature_flags VALUES ('sham_cash_payments', true);
@@ -97,6 +100,9 @@ describe("Sham Cash manual payments (isolated PostgreSQL)", () => {
         ('${id(SELLER_ORDER)}','${id(BUYER)}','seller','cod',10,10,0,0,'USD','SO-S'),
         ('${id(SYP_ORDER)}','${id(BUYER)}','platform','sham_cash',150000,150000,0,0,'SYP','SO-L'),
         ('${id(OTHER_ORDER)}','${id(OTHER_BUYER)}','platform','sham_cash',10,10,0,0,'USD','SO-O');
+      INSERT INTO order_items(order_id,price,quantity,subtotal) VALUES
+        ('${id(ORDER_A)}',10,2,20),('${id(ORDER_A)}',5,1,5),
+        ('${id(ORDER_B)}',10,1,10),('${id(SELLER_ORDER)}',10,1,10),('${id(SYP_ORDER)}',75000,2,150000),('${id(OTHER_ORDER)}',10,1,10);
       INSERT INTO payments(order_id,payment_method,amount,currency) SELECT id,payment_method,total_amount,currency FROM orders;
     `);
   });
@@ -114,10 +120,27 @@ describe("Sham Cash manual payments (isolated PostgreSQL)", () => {
     expect(snap).toMatchObject({ subtotal: 25, shipping: 2.5, discount: 5, total: 22.5, amount_syp: 247500 });
   });
 
-  it("keeps a Syrian-pound order at its own total (rate 1)", async () => {
-    const a = await start(BUYER, SYP_ORDER);
-    expect(Number(a.amount_syp)).toBe(150000);
-    expect(Number(a.exchange_rate)).toBe(1);
+  it("refuses pound-priced orders instead of guessing their denomination, and never multiplies them by the dollar rate", async () => {
+    await expect(start(BUYER, SYP_ORDER)).rejects.toThrow(/SHAM_CASH_SYP_PRICE_UNCONFIRMED/);
+    expect(await sysOne<number>(`SELECT count(*)::int AS r FROM sham_cash_payment_attempts`)).toBe(0);
+  });
+
+  it("refuses an order whose saved lines, shipping and discount do not add up to its total", async () => {
+    await asSystem();
+    await db.exec(`UPDATE orders SET total_amount = 20 WHERE id='${id(ORDER_A)}'`); // discount counted twice
+    await expect(start(BUYER, ORDER_A)).rejects.toThrow(/ORDER_TOTAL_INCONSISTENT/);
+    await asSystem();
+    await db.exec(`UPDATE orders SET total_amount = 22.5 WHERE id='${id(ORDER_A)}'; UPDATE order_items SET quantity = 3, subtotal = 30 WHERE order_id='${id(ORDER_A)}' AND price = 10`);
+    await expect(start(BUYER, ORDER_A)).rejects.toThrow(/ORDER_TOTAL_INCONSISTENT/); // lines no longer match the subtotal
+  });
+
+  it("no path can mark a Sham Cash order paid without the owner's approval (manual verification only)", async () => {
+    const a = await submitted();
+    await asSystem(); // even a privileged writer such as a future provider webhook
+    await expect(db.query(`UPDATE orders SET payment_status='paid' WHERE id='${id(ORDER_A)}'`)).rejects.toThrow(/SHAM_CASH_MANUAL_APPROVAL_REQUIRED/);
+    await expect(db.query(`UPDATE payments SET payment_status='paid' WHERE order_id='${id(ORDER_A)}'`)).rejects.toThrow(/SHAM_CASH_MANUAL_APPROVAL_REQUIRED/);
+    await db.exec(`UPDATE orders SET payment_status='paid' WHERE id='${id(SELLER_ORDER)}'`); // cash on delivery is untouched
+    expect(await attemptStatus(a.id)).toBe("pending_admin_verification");
   });
 
   it("keeps the pending amount fixed when the rate changes, and reuses the same attempt on repeated starts", async () => {
@@ -250,7 +273,7 @@ describe("Sham Cash manual payments (isolated PostgreSQL)", () => {
   it("retires the attempt when the order total changes and creates a new one with the correct amount, keeping history", async () => {
     const a = await start(BUYER, ORDER_A);
     await asSystem();
-    await db.exec(`UPDATE orders SET total_amount = 30 WHERE id='${id(ORDER_A)}'`); // price / quantity / discount / shipping change
+    await db.exec(`UPDATE order_items SET subtotal = 27.5, price = 13.75 WHERE order_id='${id(ORDER_A)}' AND quantity = 2; UPDATE orders SET subtotal_amount = 32.5, total_amount = 30 WHERE id='${id(ORDER_A)}'`); // price / quantity / discount / shipping change
     expect(await attemptStatus(a.id)).toBe("cancelled");
     const b = await start(BUYER, ORDER_A);
     expect(b.id).not.toBe(a.id);
@@ -306,7 +329,7 @@ describe("Sham Cash manual payments (isolated PostgreSQL)", () => {
 
   const setRate = async (user: number, rate: number | null) => {
     await asUser(user);
-    return one<any>(`SELECT public.sham_cash_set_exchange_rate(${rate ?? "NULL"}) AS r`);
+    return one<any>(`SELECT public.sham_cash_set_exchange_rate(${rate ?? "NULL"}, ${rate === 145}) AS r`);
   };
 
   it("converts dollars at the owner's rate (1 USD = 145 new pounds), including shipping and discount, rounded up to whole pounds", async () => {
@@ -340,7 +363,7 @@ describe("Sham Cash manual payments (isolated PostgreSQL)", () => {
     expect(Number(b.amount_syp)).toBe(1500);
     // a recalculated order retires the old attempt and uses the active rate
     await asSystem();
-    await db.exec(`UPDATE orders SET total_amount = 20 WHERE id='${id(ORDER_A)}'`);
+    await db.exec(`UPDATE orders SET shipping_amount = 0, total_amount = 20 WHERE id='${id(ORDER_A)}'`);
     const fresh = await start(BUYER, ORDER_A);
     expect(fresh.id).not.toBe(a.id);
     expect(Number(fresh.amount_syp)).toBe(3000);
@@ -352,16 +375,22 @@ describe("Sham Cash manual payments (isolated PostgreSQL)", () => {
     await setRate(OWNER, 150);
     expect(await setRate(OWNER, 150)).toMatchObject({ changed: false }); // saving the same rate adds nothing
     await asUser(OWNER);
-    const rows = (await db.query<any>(`SELECT usd_to_syp_rate, previous_rate, set_by, effective_from FROM sham_cash_exchange_rates ORDER BY effective_from, usd_to_syp_rate`)).rows;
-    expect(rows.map((r) => Number(r.usd_to_syp_rate))).toEqual([11000, 145, 150]);
-    expect(Number(rows[2].previous_rate)).toBe(145);
-    expect(rows[2].set_by).toBe(id(OWNER));
-    expect(rows[2].effective_from).toBeTruthy();
+    const rows = (await db.query<any>(`SELECT usd_to_syp_rate, previous_rate, set_by, effective_from FROM sham_cash_exchange_rates ORDER BY usd_to_syp_rate`)).rows;
+    expect(rows.map((r) => Number(r.usd_to_syp_rate))).toEqual([145, 150, 11000]);
+    expect(Number(rows[1].previous_rate)).toBe(145);
+    expect(rows[1].set_by).toBe(id(OWNER));
+    expect(rows[1].effective_from).toBeTruthy();
     for (const user of [SUPERVISOR, SELLER, BUYER]) {
       await expect(setRate(user, 1)).rejects.toThrow(/NOT_AUTHORIZED/);
       expect((await db.query(`SELECT 1 FROM sham_cash_exchange_rates`)).rows).toHaveLength(0);
     }
     await expect(setRate(OWNER, 0)).rejects.toThrow(/INVALID_RATE/);
+    // a ×100 or ÷100 slip between new and previous pounds is refused unless confirmed
+    await expect(setRate(OWNER, 15000)).rejects.toThrow(/RATE_CHANGE_TOO_LARGE/);
+    await expect(setRate(OWNER, 1.5)).rejects.toThrow(/RATE_CHANGE_TOO_LARGE/);
+    await asUser(OWNER);
+    expect(await one<any>(`SELECT public.sham_cash_set_exchange_rate(15000, true) AS r`)).toMatchObject({ changed: true });
+    expect(await one<any>(`SELECT public.sham_cash_set_exchange_rate(150, true) AS r`)).toMatchObject({ changed: true });
     await expect(setRate(OWNER, null)).rejects.toThrow(/INVALID_RATE/);
     await asSystem();
     await expect(db.query(`DELETE FROM sham_cash_exchange_rates`)).rejects.toThrow(/SHAM_CASH_HISTORY_IMMUTABLE/);

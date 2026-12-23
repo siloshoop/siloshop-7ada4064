@@ -8,6 +8,10 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeftRight, Loader2 } from "lucide-react";
 import { shamCashErrorMessage } from "@/lib/shamCash";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const rateText = (value: number | string) => Number(value).toLocaleString("en-US", { maximumFractionDigits: 4 });
 const when = (iso: string) => new Date(iso).toLocaleString("ar-SY", { dateStyle: "medium", timeStyle: "short" });
@@ -21,6 +25,7 @@ const ShamCashExchangeRate = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [value, setValue] = useState("");
+  const [confirmLarge, setConfirmLarge] = useState(false);
 
   const rates = useQuery({
     queryKey: ["sham-cash-exchange-rates"],
@@ -41,8 +46,11 @@ const ShamCashExchangeRate = () => {
   });
 
   const save = useMutation({
-    mutationFn: async () => {
-      const { data, error } = await supabase.rpc("sham_cash_set_exchange_rate", { _rate: Number(value) });
+    mutationFn: async (confirmed: boolean) => {
+      const { data, error } = await supabase.rpc("sham_cash_set_exchange_rate", {
+        _rate: Number(value),
+        _confirm_large_change: confirmed,
+      });
       if (error) throw error;
       return data as { changed: boolean };
     },
@@ -54,7 +62,14 @@ const ShamCashExchangeRate = () => {
       setValue("");
       void queryClient.invalidateQueries({ queryKey: ["sham-cash-exchange-rates"] });
     },
-    onError: (error) => toast({ title: "تعذّر حفظ السعر", description: shamCashErrorMessage(error), variant: "destructive" }),
+    onError: (error) => {
+      // The database refuses a tenfold jump or drop until the owner confirms it.
+      if (String((error as { message?: string })?.message ?? "").includes("RATE_CHANGE_TOO_LARGE")) {
+        setConfirmLarge(true);
+        return;
+      }
+      toast({ title: "تعذّر حفظ السعر", description: shamCashErrorMessage(error), variant: "destructive" });
+    },
   });
 
   const parsed = Number(value);
@@ -89,7 +104,7 @@ const ShamCashExchangeRate = () => {
             </div>
             <div className="flex flex-wrap items-end gap-2">
               <div className="space-y-1.5 flex-1 min-w-[10rem]">
-                <Label htmlFor="sham-new-rate">سعر جديد (ل.س لكل 1$)</Label>
+                <Label htmlFor="sham-new-rate">سعر جديد (ليرة سورية جديدة لكل 1$)</Label>
                 <Input
                   id="sham-new-rate"
                   dir="ltr"
@@ -98,7 +113,7 @@ const ShamCashExchangeRate = () => {
                   onChange={(e) => setValue(e.target.value.replace(/[^\d.]/g, ""))}
                 />
               </div>
-              <Button disabled={!valid || save.isPending} onClick={() => save.mutate()}>
+              <Button disabled={!valid || save.isPending} onClick={() => save.mutate(false)}>
                 {save.isPending && <Loader2 className="h-4 w-4 ml-1 animate-spin" />} حفظ وتفعيل
               </Button>
             </div>
@@ -122,6 +137,22 @@ const ShamCashExchangeRate = () => {
           </>
         )}
       </CardContent>
+      <AlertDialog open={confirmLarge} onOpenChange={setConfirmLarge}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>تغيير كبير في سعر الصرف</AlertDialogTitle>
+            <AlertDialogDescription>
+              السعر الجديد ({value}) يختلف عن السعر الحالي
+              {rates.data?.current != null ? ` (${rateText(rates.data.current)})` : ""} بعشرة أضعاف أو أكثر. تأكد أن الرقم
+              بالليرة السورية الجديدة وليس بالليرة القديمة (فرق مئة ضعف) قبل المتابعة.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="gap-2">
+            <AlertDialogCancel>إلغاء</AlertDialogCancel>
+            <AlertDialogAction onClick={() => save.mutate(true)}>نعم، السعر صحيح</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 };

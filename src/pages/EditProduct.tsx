@@ -986,51 +986,6 @@ const EditProduct = ({ platform = false }: EditProductProps) => {
                   </AccordionContent>
                 </AccordionItem>
 
-                <AccordionItem value="seo">
-                  <AccordionTrigger>SEO (اختياري)</AccordionTrigger>
-                  <AccordionContent className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="slug">الرابط المختصر (اختياري)</Label>
-                      <Input
-                        id="slug"
-                        value={formData.slug}
-                        onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                        placeholder="سيتم اشتقاقه تلقائياً من اسم المنتج إن تُرك فارغاً"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="seo_title">عنوان SEO (اختياري)</Label>
-                      <Input
-                        id="seo_title"
-                        value={formData.seo_title}
-                        onChange={(e) => setFormData({ ...formData, seo_title: e.target.value.slice(0, 60) })}
-                      />
-                      <p className="text-xs text-muted-foreground text-left">{formData.seo_title.length}/60</p>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="seo_description">وصف SEO (اختياري)</Label>
-                      <Textarea
-                        id="seo_description"
-                        value={formData.seo_description}
-                        onChange={(e) => setFormData({ ...formData, seo_description: e.target.value.slice(0, 160) })}
-                        rows={3}
-                      />
-                      <p className="text-xs text-muted-foreground text-left">{formData.seo_description.length}/160</p>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="seo_keywords">كلمات مفتاحية (اختياري، مفصولة بفاصلة)</Label>
-                      <Input
-                        id="seo_keywords"
-                        value={formData.seo_keywords}
-                        onChange={(e) => setFormData({ ...formData, seo_keywords: e.target.value })}
-                      />
-                    </div>
-                  </AccordionContent>
-                </AccordionItem>
-
                 <AccordionItem value="variants">
                   <AccordionTrigger>الخيارات والمتغيرات</AccordionTrigger>
                   <AccordionContent>

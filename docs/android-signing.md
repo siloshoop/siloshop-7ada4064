@@ -12,6 +12,22 @@ keytool -genkey -v -keystore siloshop-upload.keystore \
   -alias siloshop -keyalg RSA -keysize 2048 -validity 10000
 ```
 
+### Which key is the right one (check before building 1.0.2)
+
+Google Play only accepts an update signed with the **upload key registered for the app**.
+Do not assume a keystore file is that key. Verify it:
+
+1. Play Console → SiloShop → Test and release → Setup → **App signing** → copy the
+   **Upload key certificate** SHA-1.
+2. On your computer: `keytool -list -v -keystore siloshop-upload.keystore -alias siloshop`
+   and compare its SHA-1 with step 1. They must be identical.
+
+For reference, the bundle `siloshop-release.aab` from 21 Sep 2026 was signed by a certificate with
+subject `CN=SiloShop, OU=Mobile, O=SiloShop, C=SY` and SHA-1
+`81:82:B5:0B:20:DB:87:85:9D:26:02:4E:D2:31:D8:9A:59:CC:EE:04`. Whether that bundle is the one
+uploaded to Play, and whether the keystore file holds that key, is only confirmed by the two steps above.
+If the upload key is lost, request an upload key reset in Play Console (App signing) instead of creating a new app.
+
 Back it up somewhere safe. If you lose it you cannot update the app on Google Play
 (unless you use Play App Signing key reset).
 

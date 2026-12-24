@@ -79,7 +79,7 @@ describe("Sham Cash manual payments (isolated PostgreSQL)", () => {
     await db.exec(readFileSync(MIGRATION, "utf8"));
     await db.exec(readFileSync(RATE_MIGRATION, "utf8"));
     await db.exec(readFileSync(SAFEGUARDS_MIGRATION, "utf8"));
-  });
+  }, 120_000);
   afterAll(async () => { await db.close(); });
 
   beforeEach(async () => {

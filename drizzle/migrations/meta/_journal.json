@@ -631,6 +631,13 @@
       "when": 1798094288550,
       "tag": "0089_otp_unproven_attempts_counter",
       "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1798100097766,
+      "tag": "0090_security_hardening_counts_coupons_suspended_hidden_reopen",
+      "breakpoints": true
     }
   ]
 }

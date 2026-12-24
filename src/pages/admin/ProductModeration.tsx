@@ -33,6 +33,7 @@ const adminErrorMessage = (message: string) => {
   if (message.includes("reason_required")) return "يجب كتابة السبب قبل تنفيذ هذا الإجراء";
   if (message.includes("product_not_approved")) return "التعليق متاح للمنتجات المعتمدة فقط";
   if (message.includes("already_approved")) return "المنتج معتمد ومنشور بالفعل";
+  if (message.includes("already_rejected")) return "المنتج مرفوض بالفعل";
   if (message.includes("actor_admin_role")) return "تعذر التحقق من صلاحية المدير. حدّث الصفحة وحاول مجددًا";
   return message;
 };

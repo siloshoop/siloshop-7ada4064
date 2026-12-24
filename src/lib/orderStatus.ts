@@ -176,6 +176,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   invalid_status: "حالة غير صحيحة",
   invalid_transition: "لا يمكن الانتقال إلى هذه الحالة من الحالة الحالية",
   duplicate_status: "الطلب موجود بهذه الحالة بالفعل",
+  insufficient_stock_to_reopen: "لا يمكن إعادة فتح الطلب لأن الكمية لم تعد متوفرة في المخزون",
   order_frozen: "الطلب مجمّد من قبل الإدارة ولا يمكن تعديله",
   order_not_closed: "لا يمكن إعادة فتح طلب غير مغلق",
   reason_required: "السبب مطلوب",

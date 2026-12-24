@@ -392,3 +392,8 @@
 - [x] Sign-up code screen asks for the account password; strangers spend a separate tally (screen checked with a simulated reply; no real sign-up run).
 - [ ] Remove the no-password path for the sign-up code once the old Android version is retired (blocked: owner publishes 1.0.2).
 - [ ] Publish the website: the live «الإعلانات النصية» admin page cannot load its list until then.
+
+## Final pre-launch pass (Dec 24, later)
+- [x] New deep scan on the latest code: 18 warnings; 12 fixed in migration 0090 (sales counts, coupons of closed stores, suspended accounts in reviews/chat, hidden products' deals/reviews/replies, delivery ratings, repeat product rejection, stock on reopened orders).
+- [ ] Left open for the owner's decision (by design or low impact): seller rejects a return first and staff can overturn it (3 entries), seller notes in order emails, chat file links valid up to 1 hour, contact form limit per email.
+- [ ] Owner: verify the Play upload key fingerprint (docs/android-signing.md), add android/app/google-services.json, build and publish signed 1.0.2 (17), publish the website, publish platform products, first real in-app Sham Cash order.

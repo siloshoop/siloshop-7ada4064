@@ -437,3 +437,4 @@
 - [x] 25 Dec: owner moved «الطول (سم)» and «العرض (سم)» out of the basic info block into the «الألوان والمقاس أو العمر» section on both the add and edit product forms; saved values and validation are unchanged.
 - [x] 25 Dec: owner removed the «SEO (اختياري)» section (الرابط المختصر, عنوان SEO, وصف SEO, كلمات مفتاحية) from both the add and edit product forms; saved products keep their stored SEO values and new products get the auto-derived link.
 - [x] 25 Dec: owner removed the «الخيارات والمتغيرات» note from the add product form; the edit product form keeps it as the place where sellers add colors and sizes.
+- [x] 25 Dec: seller add/edit product forms offer the Syrian pound only; platform product forms keep both currencies; the 221 saved USD products keep their currency and prices (owner's decision, no conversion).

@@ -17,6 +17,20 @@ export const CURRENCY_OPTIONS: { value: ProductCurrency; symbol: string; label: 
 
 export const MISSING_CURRENCY_LABEL = "العملة غير متاحة";
 
+/**
+ * Currency choices offered in the product forms.
+ *
+ * New products are priced in the Syrian pound only (owner's decision, 25 Dec).
+ * A product already saved in another currency keeps that currency in the list,
+ * so editing it never silently rewrites a stored price.
+ */
+export const productCurrencyOptions = (
+  saved?: string | null,
+): { value: ProductCurrency; symbol: string; label: string }[] => {
+  const savedCurrency = isKnownCurrency(saved) ? normalizeCurrency(saved) : null;
+  return CURRENCY_OPTIONS.filter((c) => c.value === "SYP" || c.value === savedCurrency);
+};
+
 /** Symbol for a saved currency code; a missing currency is never shown as SYP. */
 export const currencySymbol = (currency?: string | null): string =>
   !isKnownCurrency(currency) ? MISSING_CURRENCY_LABEL : normalizeCurrency(currency) === "USD" ? "$" : "ل.س";

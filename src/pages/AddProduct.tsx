@@ -14,7 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { CURRENCY_OPTIONS, currencySymbol } from "@/lib/currency";
+import { CURRENCY_OPTIONS, currencySymbol, productCurrencyOptions } from "@/lib/currency";
 import { SHIPPING_MODE_OPTIONS, isShippingMode, type ShippingMode } from "@/lib/shippingDisplay";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useToast } from "@/hooks/use-toast";
@@ -69,8 +69,9 @@ const AddProduct = ({ platform = false }: AddProductProps) => {
     description: "",
     short_description: "",
     price: "",
-    // No implicit default: the seller must pick the currency explicitly.
-    currency: "" as string,
+    // Seller products are priced in the Syrian pound only (owner's decision,
+    // 25 Dec); the owner's platform product form still picks its own currency.
+    currency: platform ? ("" as string) : ("SYP" as string),
     original_price: "",
     stock_quantity: "",
     min_order_quantity: "1",
@@ -256,7 +257,7 @@ const AddProduct = ({ platform = false }: AddProductProps) => {
       });
 
       if (!CURRENCY_OPTIONS.some((c) => c.value === formData.currency)) {
-        toast({ title: "العملة مطلوبة", description: "يرجى اختيار عملة السعر (ل.س أو $)", variant: "destructive" });
+        toast({ title: "العملة مطلوبة", description: "يرجى اختيار عملة السعر", variant: "destructive" });
         setLoading(false);
         return;
       }
@@ -624,7 +625,7 @@ const AddProduct = ({ platform = false }: AddProductProps) => {
                             <SelectValue placeholder="اختر العملة" />
                           </SelectTrigger>
                           <SelectContent>
-                            {CURRENCY_OPTIONS.map((c) => (
+                            {(platform ? CURRENCY_OPTIONS : productCurrencyOptions(formData.currency)).map((c) => (
                               <SelectItem key={c.value} value={c.value}>
                                 {c.label}
                               </SelectItem>

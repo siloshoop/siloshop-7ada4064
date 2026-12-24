@@ -1,5 +1,10 @@
 # Production readiness audit
 
+## Storefront features management
+- [x] Inspected the existing owner-only feature switches, category management, homepage category cards, section navigation and seller product rules; no production data changed.
+- [x] Owner clarified the scope: hide only the category cards shown on the homepage; existing products remain visible. Revised the proposed database change accordingly.
+- [ ] Waiting for owner approval of the revised database change. Afterwards: apply it, build the owner-only Storefront Features Management page, wire homepage/section visibility and seller form choices, and test permissions and restoration.
+
 ## Smart Supplier Monitor (SiloShop-owned products only)
 - [x] 24 Dec: built as new owner-only records and one owner page (/admin/supplier-monitor): suppliers, product links, option matching, three independent manual/automatic pricing switches, exchange rates (new SYP only), permanent history with undo, background queue and health figures. Everything off (master off, safe mode on, no schedule).
 - [x] Trendyol, Moda Selvim and Hepsiburada added as manual-monitoring suppliers (no authorized automatic source); automatic reader exists for suppliers that provide an authorized product data file.

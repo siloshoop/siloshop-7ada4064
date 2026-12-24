@@ -1,4 +1,6 @@
 import ListingSectionFilter from "@/components/product/ListingSectionFilter";
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
+import { sectionVisible } from "@/lib/storefrontFeatures";
 import { LISTING_SECTIONS } from "@/lib/listingSections";
 import { formatPrice } from "@/lib/currency";
 import { exportFile, exportSuccessMessage } from "@/lib/exportFile";
@@ -116,6 +118,7 @@ const SellerProducts = () => {
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
   const [sectionFilter, setSectionFilter] = useState("all");
+  const { flags: storefrontFlags } = useFeatureFlags();
   const [status, setStatus] = useState("all");
   const [brandFilter, setBrandFilter] = useState("all");
   const [stockFilter, setStockFilter] = useState("all");
@@ -378,7 +381,7 @@ const SellerProducts = () => {
             <Search className="absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالاسم أو SKU أو الباركود" className="pe-9" />
           </div>
-          <ListingSectionFilter value={sectionFilter} onChange={setSectionFilter} />
+          <ListingSectionFilter value={sectionFilter} onChange={setSectionFilter} sections={LISTING_SECTIONS.map(s => s.value).filter(s => sectionVisible(storefrontFlags, s))} />
           <Select value={status} onValueChange={setStatus}>
             <SelectTrigger className="w-full min-w-0 sm:w-44"><SelectValue /></SelectTrigger>
             <SelectContent>

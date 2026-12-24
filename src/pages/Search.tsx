@@ -1,3 +1,5 @@
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
+import { visibleSection } from "@/lib/storefrontFeatures";
 import { useState, useEffect, useCallback, useRef, Fragment } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
@@ -202,7 +204,9 @@ const SearchPage = () => {
   const [salesCounts, setSalesCounts] = useState<Map<string, number>>(new Map());
   const urlSearchQuery = searchParams.get("q")?.trim() || "";
   const urlBrandId = searchParams.get("brand")?.trim() || "";
-  const section = listingSection(searchParams.get("section"));
+  const { flags: storefrontFlags } = useFeatureFlags();
+  // A switched-off Used/Wholesale section is not reachable by direct link.
+  const section = visibleSection(storefrontFlags, listingSection(searchParams.get("section")));
   const [availableColors, setAvailableColors] = useState<string[]>([]);
   const [availableSizes, setAvailableSizes] = useState<string[]>([]);
 

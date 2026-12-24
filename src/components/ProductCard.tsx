@@ -1,3 +1,6 @@
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
+import { sectionVisible } from "@/lib/storefrontFeatures";
+import { listingSection } from "@/lib/listingSections";
 import { CONDITIONS } from "@/lib/listingSections";
 import { applyDeal } from "@/lib/dealPricing";
 import { Heart, Star, Scale, Eye, Store, TrendingUp, Award } from "lucide-react";
@@ -69,6 +72,7 @@ const ProductCard = memo(({
   const { addProduct } = useCompareProducts();
   const [imageLoaded, setImageLoaded] = useState(false);
   const [deleted, setDeleted] = useState(false);
+  const { flags: storefrontFlags } = useFeatureFlags();
   const [isHovered, setIsHovered] = useState(false);
   const [liveStock, setLiveStock] = useState(stockQuantity);
   const [details, setDetails] = useState<{
@@ -196,6 +200,8 @@ const ProductCard = memo(({
   const shippingLine = shippingCardLabel(shippingMode, shippingCost, shownCurrency);
 
   if (deleted) return null;
+  // Used/Wholesale products disappear from every listing while their section is switched off.
+  if (details?.listing_section && !sectionVisible(storefrontFlags, listingSection(details.listing_section))) return null;
   return (
     <a
       href={productId ? `/product/${productId}` : undefined}

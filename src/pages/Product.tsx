@@ -1,4 +1,6 @@
-import { quoteListingPrice } from "@/lib/listingSections";
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
+import { sectionVisible } from "@/lib/storefrontFeatures";
+import { quoteListingPrice, listingSection } from "@/lib/listingSections";
 import { Input } from "@/components/ui/input";
 import { useEffect, useState } from "react";
 import { toPublicUrl } from "@/lib/share";
@@ -121,6 +123,7 @@ interface ProductPageProps {
 const Product = ({ preview = false }: ProductPageProps) => {
   const { id } = useParams();
   const { user } = useAuth();
+  const { flags: storefrontFlags, loading: storefrontFlagsLoading } = useFeatureFlags();
   const [product, setProduct] = useState<Product | null>(null);
   const shippingRegions = useShippingRegions([product?.vendor_id]);
   const platformPayment = usePlatformPaymentOptions();
@@ -382,7 +385,12 @@ const Product = ({ preview = false }: ProductPageProps) => {
     );
   }
 
-  if (!product) {
+  // A product in a switched-off Used/Wholesale section is not reachable by direct link;
+  // the seller/staff preview keeps working so product management is unaffected.
+  const sectionHidden = !!product && !preview && !storefrontFlagsLoading
+    && !sectionVisible(storefrontFlags, listingSection(product.listing_section));
+
+  if (!product || sectionHidden) {
     return (
       <div className="min-h-screen flex flex-col">
         <Navbar />

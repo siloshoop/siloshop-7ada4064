@@ -429,3 +429,4 @@
 - [x] Checked: homepage and search on desktop and phone show no section bar or category block and still list products; simulated switch-on shows only the enabled ones; isolated database test of the seller rule; non-owner account refused on the owner page.
 - [ ] Owner page not opened with the real owner account (the session available for checks is not the owner); switches were never clicked against the live store.
 - [ ] Publish the website (and a new Android build) so visitors get the hidden sections; until then the live site still shows them.
+- [x] 25 Dec revision: New Products and Shop by Category ON, all 22 category cards ON, Used and Wholesale OFF and hidden from listings, search, direct links and seller filters; no database structure change.

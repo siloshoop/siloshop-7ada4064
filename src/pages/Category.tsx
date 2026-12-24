@@ -1,3 +1,5 @@
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
+import { visibleSection } from "@/lib/storefrontFeatures";
 import { listingSection } from "@/lib/listingSections";
 import { useEffect, useLayoutEffect, useState, Fragment } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
@@ -30,7 +32,9 @@ interface VendorRating {
 const Category = () => {
   const { categoryId } = useParams();
   const [params] = useSearchParams();
-  const section = listingSection(params.get("section"));
+  const { flags: storefrontFlags } = useFeatureFlags();
+  // A switched-off Used/Wholesale section is not reachable by direct link.
+  const section = visibleSection(storefrontFlags, listingSection(params.get("section")));
   const [products, setProducts] = useState<Product[]>([]);
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [vendorRatings, setVendorRatings] = useState<Map<string, number>>(new Map());

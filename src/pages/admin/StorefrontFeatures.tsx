@@ -15,9 +15,9 @@ import { SECTION_FLAG, SHOP_BY_CATEGORY_FLAG } from "@/lib/storefrontFeatures";
 interface CategoryRow { id: string; name_ar: string; is_active: boolean; homepage_enabled: boolean }
 
 const SECTION_HINT: Record<string, string> = {
-  new: "يُظهر مدخل «منتجات جديدة» ويسمح للبائعين بإضافة منتجات جديدة.",
-  used: "يُظهر مدخل «منتجات مستعملة» ويسمح للبائعين بإضافة منتجات مستعملة.",
-  wholesale: "يُظهر مدخل «بيع بالجملة» ويسمح للبائعين بإضافة منتجات بالجملة.",
+  new: "يُظهر مدخل «منتجات جديدة» في المتجر ولدى البائعين.",
+  used: "عند الإيقاف يختفي القسم تماماً من المشترين والبائعين: القوائم والبحث والروابط المباشرة.",
+  wholesale: "عند الإيقاف يختفي القسم تماماً من المشترين والبائعين: القوائم والبحث والروابط المباشرة.",
 };
 
 const StatusBadge = ({ on }: { on: boolean }) => (
@@ -84,7 +84,7 @@ const StorefrontFeatures = () => {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg"><Store className="h-5 w-5 text-primary" /> أقسام المتجر</CardTitle>
-            <CardDescription>إيقاف القسم يخفي مداخله من المتجر ويمنع البائعين من إضافة منتجات فيه. المنتجات الحالية تبقى ظاهرة ولا يُحذف شيء.</CardDescription>
+            <CardDescription>كل قسم له مفتاح مستقل. «مستعملة» و«بالجملة» يختفيان تماماً عند الإيقاف ويعودان عند التفعيل. لا يُحذف أي منتج أو سجل.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {flagsLoading ? (

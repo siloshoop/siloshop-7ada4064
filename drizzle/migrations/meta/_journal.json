@@ -680,6 +680,13 @@
       "when": 1798115462630,
       "tag": "0096_supplier_monitor_completion",
       "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "7",
+      "when": 1798123657852,
+      "tag": "0097_fix_supplier_monitor_15_minute_schedule",
+      "breakpoints": true
     }
   ]
 }

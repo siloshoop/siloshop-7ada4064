@@ -8,7 +8,7 @@ import { Blob as NodeBlob } from "node:buffer";
 // URL-based supplier linking, run against an isolated PostgreSQL with SiloShop-owned test
 // products and one independent seller product. The supplier answers used here are the ones a
 // real read of two public Moda Selvim product pages returned on 2026-12-24.
-const MIGRATIONS = readdirSync("drizzle/migrations").filter((f) => /^\d+_supplier_/.test(f)).sort().map((f) => `drizzle/migrations/${f}`);
+const MIGRATIONS = readdirSync("drizzle/migrations").filter((f) => /^\d+_(?:supplier_|fix_supplier_)/.test(f)).sort().map((f) => `drizzle/migrations/${f}`);
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const OWNER = 1, SELLER = 2, MODERATOR = 3;
 const P1 = 11, P2 = 12, SELLER_PRODUCT = 20;

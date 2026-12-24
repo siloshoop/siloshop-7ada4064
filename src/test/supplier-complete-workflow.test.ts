@@ -8,7 +8,7 @@ import { Blob as NodeBlob } from "node:buffer";
 // The whole Supplier Monitor workflow in an isolated PostgreSQL: several suppliers on one SiloShop-owned
 // product, automatic availability checks for Moda Selvim, manual checks for Trendyol, exchange rates kept
 // current, and recovery after failed checks. The supplier answer is a real Moda Selvim page read (2026-12-24).
-const MIGRATIONS = readdirSync("drizzle/migrations").filter((f) => /^\d+_supplier_/.test(f)).sort().map((f) => `drizzle/migrations/${f}`);
+const MIGRATIONS = readdirSync("drizzle/migrations").filter((f) => /^\d+_(?:supplier_|fix_supplier_)/.test(f)).sort().map((f) => `drizzle/migrations/${f}`);
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const OWNER = 1, SELLER = 2, MODERATOR = 3;
 const P1 = 11, P2 = 12, SELLER_PRODUCT = 20;
@@ -139,6 +139,17 @@ describe("Supplier Monitor complete workflow (isolated PostgreSQL)", () => {
     await asSystem();
     await expect(db.exec(`UPDATE suppliers SET integration_method='public_page', adapter='page_data' WHERE code='trendyol'`)).rejects.toThrow(/suppliers_page_adapter_needs_permission/);
     await expect(db.exec(`UPDATE suppliers SET integration_method='public_page', adapter='json_feed' WHERE code='modaselvim'`)).rejects.toThrow(/suppliers_public_page_uses_page_reader/);
+  });
+
+  it("queues a check whose next time lands just after the 15-minute scheduler tick", async () => {
+    const ms = await link(P1, moda, MS_URL);
+    await settings(true, false);
+    await check(ms, 800);
+    await asSystem();
+    // A real worker finishes a few seconds after the scheduler fired. This must not skip the next run.
+    await db.exec(`UPDATE supplier_product_links SET next_check_at = now() + interval '5 seconds' WHERE id='${ms}'`);
+    expect(await tick()).toMatchObject({ ran: true, queued: 1 });
+    expect((await sys<{ n: number }>(`SELECT count(*)::int AS n FROM supplier_check_jobs WHERE link_id='${ms}' AND trigger='schedule'`)).n).toBe(1);
   });
 
   it("runs two suppliers on one product: Trendyol by hand, Moda Selvim in the background, one option at a time", async () => {

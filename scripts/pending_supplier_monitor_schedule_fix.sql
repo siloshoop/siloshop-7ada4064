@@ -1,4 +1,4 @@
--- NOT APPLIED. Proposed fix found by the staging run of 24 Dec: wait for the owner's approval before applying it as a migration.
+-- APPLIED 24 Dec 2026 with the owner's approval as drizzle/migrations/0097_fix_supplier_monitor_15_minute_schedule.sql. Kept as the reviewed source copy; do not apply again.
 -- Problem: a check finishes a few seconds after the schedule fires, so its next time lands just after the next run and
 -- every link was really checked every 30 minutes instead of every 15. Only the 'due' condition of the schedule changes.
 CREATE OR REPLACE FUNCTION public.supplier_monitor_tick()

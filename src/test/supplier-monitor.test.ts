@@ -8,7 +8,7 @@ import { Blob as NodeBlob } from "node:buffer";
 // Rules of the Smart Supplier Monitor, run against an isolated PostgreSQL with
 // five SiloShop-owned test products and one independent seller product.
 // every supplier-monitor migration, in order, so these rules are always checked against the newest functions
-const MIGRATIONS = readdirSync("drizzle/migrations").filter((f) => /^\d+_supplier_/.test(f)).sort().map((f) => `drizzle/migrations/${f}`);
+const MIGRATIONS = readdirSync("drizzle/migrations").filter((f) => /^\d+_(?:supplier_|fix_supplier_)/.test(f)).sort().map((f) => `drizzle/migrations/${f}`);
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const OWNER = 1, SELLER = 2, MODERATOR = 3;
 const P = [11, 12, 13, 14, 15]; // SiloShop-owned

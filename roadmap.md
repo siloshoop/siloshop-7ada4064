@@ -381,3 +381,8 @@
 - [ ] Owner publishes the SiloShop-owned products to sell (all 200 are hidden today).
 - [ ] Switch Sham Cash on and run one real order end to end (blocked: the three items above and owner's go-ahead).
 - [x] Sham Cash switched on (2026-12-24): old app versions refused on the server, versionCode 17 / 1.0.2 prepared. Waiting on owner: publish Android build, publish platform products, real QR scan and transfer test.
+
+## Security warnings selected Dec 24 (18 issues)
+- [x] 14 fixed (repeat staff actions, closed returns, hidden catalog rows, chat seats, connection details, ad visit time, best-seller count, suspended profile edits, push sender token); 2 marked not applicable (announcement end date, sign-up code attempt cap).
+- [ ] Photos of unpublished/archived products and hidden reviews still open by direct link (blocked: owner's decision; making photo storage private changes how every photo on the site and app loads).
+- [ ] Publish the website so chat "last seen" uses the new reading (old pages show no last seen until then).

@@ -1,7 +1,7 @@
 // Delivers one in-app notification as a phone (Android/iOS) or browser push via
 // Firebase Cloud Messaging. Called by the notifications insert trigger with only
-// a notification id; the row is claimed once (push_sent_at), so repeated or
-// outside calls can never send twice, send old alerts, or choose the content.
+// a notification id and the database's caller token; outside calls are refused,
+// and the row is claimed once (push_sent_at), so a send never repeats.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import {
@@ -46,6 +46,19 @@ Deno.serve(async (req) => {
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
     auth: { persistSession: false },
   });
+
+  // Only the notifications trigger may ask for a send: it carries a token that is
+  // generated inside the database and readable by no app user.
+  const { data: secret, error: secretErr } = await admin
+    .from("internal_service_tokens")
+    .select("token")
+    .eq("name", "push_dispatch")
+    .maybeSingle();
+  if (secretErr || !secret?.token) {
+    console.error("caller token unavailable", secretErr);
+    return json({ error: "push_not_configured" }, 503);
+  }
+  if (req.headers.get("x-push-dispatch-token") !== secret.token) return json({ error: "unauthorized" }, 401);
 
   // Claim the notification exactly once, and only while it is fresh.
   const { data: n, error: claimErr } = await admin

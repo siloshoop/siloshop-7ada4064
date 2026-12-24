@@ -51,6 +51,28 @@ export type Database = {
         }
         Relationships: []
       }
+      activity_log_connections: {
+        Row: {
+          created_at: string
+          ip_address: string | null
+          log_id: string
+          user_agent: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          ip_address?: string | null
+          log_id: string
+          user_agent?: string | null
+        }
+        Update: {
+          created_at?: string
+          ip_address?: string | null
+          log_id?: string
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       activity_logs: {
         Row: {
           action_details: Json | null
@@ -1287,6 +1309,25 @@ export type Database = {
         }
         Relationships: []
       }
+      internal_service_tokens: {
+        Row: {
+          created_at: string
+          name: string
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          name: string
+          token: string
+        }
+        Update: {
+          created_at?: string
+          name?: string
+          token?: string
+        }
+        Relationships: []
+      }
       message_attachments: {
         Row: {
           conversation_id: string
@@ -1721,6 +1762,7 @@ export type Database = {
           sale_units: number
           shipping_carrier: string | null
           shipping_duration_text: string | null
+          sold_count_reverted: boolean
           stock_applied: boolean
           stock_restored: boolean
           subtotal: number | null
@@ -1755,6 +1797,7 @@ export type Database = {
           sale_units?: number
           shipping_carrier?: string | null
           shipping_duration_text?: string | null
+          sold_count_reverted?: boolean
           stock_applied?: boolean
           stock_restored?: boolean
           subtotal?: number | null
@@ -1788,6 +1831,7 @@ export type Database = {
           sale_units?: number
           shipping_carrier?: string | null
           shipping_duration_text?: string | null
+          sold_count_reverted?: boolean
           stock_applied?: boolean
           stock_restored?: boolean
           subtotal?: number | null
@@ -5312,6 +5356,10 @@ export type Database = {
           peer_name: string
           return_number: string
         }[]
+      }
+      chat_peer_last_seen: {
+        Args: { _conversation_id: string; _peer_id: string }
+        Returns: string
       }
       chat_text_has_phone: { Args: { _t: string }; Returns: boolean }
       chat_unread_total: { Args: Record<PropertyKey, never>; Returns: number }

@@ -230,33 +230,21 @@ export const useChatThread = (conversationId: string | null) => {
     };
   }, [conversationId, user, fetchPage, loadHeader]);
 
-  // Peer "last seen" from participant row
+  // Peer "last seen"
   useEffect(() => {
     if (!conversationId || !peerId) return;
     const load = async () => {
-      const { data } = await supabase
-        .from("conversation_participants")
-        .select("last_seen_at")
-        .eq("conversation_id", conversationId)
-        .eq("user_id", peerId)
-        .maybeSingle();
-      setPeerLastSeen(data?.last_seen_at ?? null);
+      // Members read only their own seat; the other side's last seen comes from
+      // a narrow function, refreshed while the chat is open.
+      const { data } = await supabase.rpc("chat_peer_last_seen", {
+        _conversation_id: conversationId,
+        _peer_id: peerId,
+      });
+      setPeerLastSeen(data ?? null);
     };
     void load();
-    const channel = supabase
-      .channel(`peer-seen-${conversationId}`)
-      .on(
-        "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "conversation_participants", filter: `conversation_id=eq.${conversationId}` },
-        (payload) => {
-          const row = payload.new as { user_id: string; last_seen_at: string | null };
-          if (row.user_id === peerId) setPeerLastSeen(row.last_seen_at);
-        },
-      )
-      .subscribe();
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    const timer = setInterval(() => void load(), 60_000);
+    return () => clearInterval(timer);
   }, [conversationId, peerId]);
 
   const loadMore = useCallback(async () => {

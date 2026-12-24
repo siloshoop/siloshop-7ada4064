@@ -581,19 +581,6 @@ const EditProduct = ({ platform = false }: EditProductProps) => {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="short_description">وصف مختصر (حتى 300 حرف)</Label>
-                      <Textarea
-                        id="short_description"
-                        value={formData.short_description}
-                        onChange={(e) => setFormData({ ...formData, short_description: e.target.value.slice(0, 300) })}
-                        rows={2}
-                      />
-                      <p className="text-xs text-muted-foreground text-left">
-                        {formData.short_description.length}/300
-                      </p>
-                    </div>
-
-                    <div className="space-y-2">
                       <Label htmlFor="description">الوصف</Label>
                       <Textarea
                         id="description"

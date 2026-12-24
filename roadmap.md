@@ -433,3 +433,4 @@
 - [x] 25 Dec: owner removed the «قسم المنتج» picker and the "adding products is stopped" notice from the seller add/edit product forms; the section now comes from the owner's switches and the owner's platform product form keeps its picker.
 - [x] 25 Dec: owner removed «حالة المنتج» and «موقع المنتج» from both the seller form and the owner's platform product form; saved products keep their stored condition and governorate.
 - [x] 25 Dec: owner removed «اسم المنتج بالإنجليزية» from the seller and platform add/edit product forms; saved products keep their stored English name.
+- [x] 25 Dec: owner removed «وصف مختصر» from the seller and platform add/edit product forms; saved products keep their stored short description.

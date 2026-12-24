@@ -388,3 +388,6 @@
 - [x] Product photos of unpublished/archived products marked not applicable (public by design, not listable, order history depends on them).
 - [ ] Owner to decide (found while checking, not changed): a review's author can un-hide their own hidden review; photos of deleted reviews, replaced review photos and deleted products stay in storage.
 - [ ] Publish the website so chat "last seen" uses the new reading (old pages show no last seen until then).
+- [x] Banner files staff-only, seller ratings follow store visibility, announcement dates staff-only (Dec 24). The three warnings were already marked ignored, so the Security tab still lists them that way.
+- [ ] Sign-up code attempts: waiting on owner's answer (keep as is, or ask for the password on the code screen).
+- [ ] Publish the website: the live «الإعلانات النصية» admin page cannot load its list until then.

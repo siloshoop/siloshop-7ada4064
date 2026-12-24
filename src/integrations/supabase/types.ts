@@ -4944,6 +4944,26 @@ export type Database = {
         Args: { p_conversation_id: string; p_note?: string }
         Returns: undefined
       }
+      admin_list_announcements: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          end_date: string | null
+          icon: string | null
+          id: string
+          is_active: boolean | null
+          sort_order: number | null
+          start_date: string | null
+          text: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "announcements"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       admin_list_conversations: {
         Args: {
           _filter?: string
@@ -6146,6 +6166,7 @@ export type Database = {
         }
         Returns: string
       }
+      store_is_public: { Args: { _vendor_id: string }; Returns: boolean }
       store_name_in_use: {
         Args: { _exclude_user?: string; _name: string }
         Returns: boolean

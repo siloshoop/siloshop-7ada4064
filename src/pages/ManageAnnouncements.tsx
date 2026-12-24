@@ -60,10 +60,8 @@ const ManageAnnouncements = () => {
   }, [isAdmin]);
 
   const fetchAnnouncements = async () => {
-    const { data, error } = await supabase
-      .from("announcements")
-      .select("*")
-      .order("sort_order", { ascending: true });
+    // Schedule dates are readable by staff only, through this function.
+    const { data, error } = await supabase.rpc("admin_list_announcements");
 
     if (error) {
       console.error("Error fetching announcements:", error);

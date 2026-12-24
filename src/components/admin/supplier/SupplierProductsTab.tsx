@@ -11,7 +11,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Plus } from "lucide-react";
-import { SupplierCalculation, money, publicationLabel, supplierErrorMessage, when } from "@/lib/supplierMonitor";
+import { SOURCE_LABELS, SupplierCalculation, SupplierInfo, detectSupplier, money, publicationLabel, supplierErrorMessage, when } from "@/lib/supplierMonitor";
+import { SupplierInfoView, callSupplierWorker } from "./SupplierLinkExtras";
 import { useSuppliers } from "./SupplierSuppliersTab";
 import SupplierProductDialog from "./SupplierProductDialog";
 
@@ -23,7 +24,10 @@ interface Row {
   manual_profit_amount: number | null; shipping_mode: string | null; internal_shipping_cost: number | null; internal_shipping_currency: string | null;
   unprofitable: boolean | null; last_calculation: SupplierCalculation | null; last_success_at: string | null; next_check_at: string | null;
   consecutive_failures: number; needs_review: boolean; unavailable_options: number;
+  supplier_info_source: string | null; last_check_source: string | null;
 }
+interface Preview { ok: boolean; error?: string; info?: SupplierInfo; expected_currency?: string; read_at?: string }
+interface ReadResult { ok: boolean; error?: string; check_recorded?: boolean; reason?: string }
 const PAGE = 25;
 const FILTERS = [
   ["all", "الكل"], ["review", "تحتاج مراجعة"], ["failed", "فحص فاشل"], ["paused", "متوقفة"], ["unavailable", "غير متوفر لدى المورد"], ["loss", "قد تُباع بخسارة"],
@@ -64,6 +68,22 @@ const SupplierProductsTab = () => {
   const [label, setLabel] = useState("");
   const supplier = suppliers.data?.find((s) => s.id === supplierId);
   const supplierAutomatic = !!supplier && supplier.integration_method !== "manual" && !!supplier.adapter;
+  const needsFeed = supplierAutomatic && supplier?.adapter !== "page_data";
+  const urlValid = /^https:\/\//i.test(url.trim());
+  const urlSupplier = detectSupplier(url, suppliers.data ?? []);
+  const urlMatches = !supplier || supplier.allowed_hosts.length === 0 || urlSupplier?.id === supplier.id;
+  // pasting an address picks its supplier; the owner can still choose another one
+  const onUrl = (value: string) => {
+    setUrl(value);
+    preview.reset();
+    const found = detectSupplier(value, suppliers.data ?? []);
+    if (found) setSupplierId(found.id);
+  };
+  const preview = useMutation({
+    mutationFn: () => callSupplierWorker<Preview>({ action: "preview_url", supplier_id: supplierId, url: url.trim() }),
+    onError: (e) => toast({ title: "تعذّرت قراءة الرابط", description: supplierErrorMessage(e), variant: "destructive" }),
+  });
+  const resetAdd = () => { setAdding(false); setPicked(null); setUrl(""); setFeedUrl(""); setLabel(""); setProductQuery(""); setSupplierId(""); preview.reset(); };
   const products = useQuery({
     queryKey: ["supplier-monitor", "product-search", productQuery],
     enabled: adding && !picked,
@@ -75,15 +95,31 @@ const SupplierProductsTab = () => {
   });
   const add = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.rpc("supplier_monitor_link_product", {
-        _product_id: picked!.id, _supplier_id: supplierId, _url: url, _feed_url: supplierAutomatic && feedUrl.trim() ? feedUrl : null, _label: label,
+      const { data: linkId, error } = await supabase.rpc("supplier_monitor_link_product", {
+        _product_id: picked!.id, _supplier_id: supplierId, _url: url, _feed_url: needsFeed && feedUrl.trim() ? feedUrl : null, _label: label,
       });
       if (error) throw error;
-      return picked!.id;
+      // the link is saved either way; a first real read is tried only where this supplier allows it
+      let read: ReadResult | null = null;
+      if (supplier?.page_read_enabled) {
+        try {
+          read = await callSupplierWorker<ReadResult>({ action: "read_link", link_id: linkId as unknown as string });
+        } catch (e) {
+          read = { ok: false, error: supplierErrorMessage(e) };
+        }
+      }
+      return { productId: picked!.id, read };
     },
-    onSuccess: (productId) => {
-      toast({ title: "تم ربط المنتج بالمورد", description: "لم يتغير شيء في المنتج. أدخل أول فحص واضبط التسعير." });
-      setAdding(false); setPicked(null); setUrl(""); setFeedUrl(""); setLabel(""); setProductQuery("");
+    onSuccess: ({ productId, read }) => {
+      const description = !read
+        ? "مراقبة يدوية: لا تُقرأ صفحات هذا المورد. أدخل بيانات المورد وأول فحص يدوياً. لم يتغير شيء في المنتج."
+        : !read.ok
+          ? `حُفظ الرابط لكن لم تُقرأ الصفحة: ${supplierErrorMessage(read.error ?? "")} أدخل البيانات يدوياً.`
+          : read.check_recorded
+            ? "قُرئت صفحة المورد فعلياً وسُجّل أول فحص. لم يتغير شيء في المنتج."
+            : `قُرئت بيانات الصفحة فعلياً، لكن لم يُسجَّل فحص: ${supplierErrorMessage(read.reason ?? "")} أدخل نتيجة الفحص يدوياً.`;
+      toast({ title: "تم حفظ رابط المورد", description });
+      resetAdd();
       void queryClient.invalidateQueries({ queryKey: ["supplier-monitor"] });
       update({ product: productId });
     },
@@ -102,7 +138,7 @@ const SupplierProductsTab = () => {
           <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
           <SelectContent>{FILTERS.map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}</SelectContent>
         </Select>
-        <Button className="mr-auto" onClick={() => setAdding(true)}><Plus className="ml-1 h-4 w-4" />ربط منتج بمورد</Button>
+        <Button className="mr-auto" onClick={() => setAdding(true)}><Plus className="ml-1 h-4 w-4" />إضافة رابط مورد</Button>
       </div>
 
       {list.isLoading && <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>}
@@ -146,6 +182,7 @@ const SupplierProductsTab = () => {
                     <TableCell className="whitespace-nowrap">{publicationLabel(r.publication)}</TableCell>
                     <TableCell className="whitespace-nowrap">
                       <Badge variant={r.automatic ? "default" : "secondary"}>{r.automatic ? "آلية" : "يدوية"}</Badge>{" "}
+                      {r.supplier_info_source && <Badge variant="outline" className="ml-1">{SOURCE_LABELS[r.supplier_info_source]}</Badge>}
                       {r.monitoring_status !== "active" && <Badge variant="destructive">{r.monitoring_status === "paused" ? "متوقفة" : "معطّلة"}</Badge>}
                       {r.needs_review && <Badge variant="destructive" className="mr-1">مراجعة</Badge>}
                       {r.consecutive_failures > 0 && <Badge variant="outline" className="mr-1">فشل ×{r.consecutive_failures}</Badge>}
@@ -168,10 +205,43 @@ const SupplierProductsTab = () => {
         </div>
       )}
 
-      <Dialog open={adding} onOpenChange={setAdding}>
+      <Dialog open={adding} onOpenChange={(o) => (o ? setAdding(true) : resetAdd())}>
         <DialogContent className="max-h-[90vh] overflow-y-auto">
-          <DialogHeader><DialogTitle>ربط منتج SiloShop بمورد</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>إضافة رابط منتج لدى مورد</DialogTitle></DialogHeader>
           <div className="space-y-3">
+            <div>
+              <Label>رابط المنتج عند المورد</Label>
+              <Input dir="ltr" placeholder="https://" value={url} onChange={(e) => onUrl(e.target.value)} />
+              {url.trim() !== "" && !urlValid && <p className="mt-1 text-xs text-destructive">الرابط يجب أن يبدأ بـ https://</p>}
+              {urlValid && !urlSupplier && <p className="mt-1 text-xs text-muted-foreground">لم نتعرّف على مورد لهذا النطاق. اختر المورد يدوياً، أو أضف المورد ونطاقه من تبويب «الموردون» أولاً.</p>}
+              {urlValid && supplier && !urlMatches && <p className="mt-1 text-xs text-destructive">هذا الرابط ليس من نطاقات «{supplier.name}».</p>}
+            </div>
+            <div>
+              <Label>المورد</Label>
+              <Select value={supplierId} onValueChange={(v) => { setSupplierId(v); preview.reset(); }}>
+                <SelectTrigger><SelectValue placeholder="اختر المورد" /></SelectTrigger>
+                <SelectContent>{suppliers.data?.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
+              </Select>
+              {supplier && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {supplierAutomatic ? "مراقبة آلية: لهذا المورد مصدر بيانات مصرّح." : "مراقبة يدوية: حفظ الرابط لا يعني أنه يُراقَب آلياً."}{" "}
+                  {supplier.page_read_enabled ? "يمكن قراءة بيانات صفحة المنتج عند الطلب." : "قراءة صفحات هذا المورد غير مفعّلة، فتُدخل بياناته يدوياً."}
+                </p>
+              )}
+            </div>
+            {supplier?.page_read_enabled && (
+              <div className="space-y-2">
+                <Button type="button" size="sm" variant="secondary" disabled={preview.isPending || !urlValid || !urlMatches} onClick={() => preview.mutate()}>
+                  {preview.isPending && <Loader2 className="ml-1 h-4 w-4 animate-spin" />}قراءة بيانات الرابط
+                </Button>
+                {preview.data && !preview.data.ok && (
+                  <p className="text-xs text-destructive">{supplierErrorMessage(preview.data.error ?? "")} يمكنك حفظ الرابط وإدخال البيانات يدوياً.</p>
+                )}
+                {preview.data?.ok && preview.data.info && (
+                  <SupplierInfoView info={preview.data.info} source="page_read" at={preview.data.read_at} expectedCurrency={preview.data.expected_currency} />
+                )}
+              </div>
+            )}
             {picked ? (
               <div className="flex items-center justify-between gap-2 rounded-lg border p-2 text-sm">
                 <span className="truncate font-semibold">{picked.name}</span>
@@ -179,7 +249,7 @@ const SupplierProductsTab = () => {
               </div>
             ) : (
               <div>
-                <Label>منتج من منتجات SiloShop</Label>
+                <Label>منتج SiloShop المرتبط بهذا الرابط</Label>
                 <Input placeholder="ابحث بالاسم أو رمز المنتج" value={productQuery} onChange={(e) => setProductQuery(e.target.value)} />
                 <div className="mt-1 max-h-48 overflow-y-auto rounded-lg border">
                   {products.isLoading && <Loader2 className="mx-auto my-3 h-4 w-4 animate-spin" />}
@@ -191,22 +261,14 @@ const SupplierProductsTab = () => {
                 </div>
               </div>
             )}
-            <div>
-              <Label>المورد</Label>
-              <Select value={supplierId} onValueChange={setSupplierId}>
-                <SelectTrigger><SelectValue placeholder="اختر المورد" /></SelectTrigger>
-                <SelectContent>{suppliers.data?.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
-              </Select>
-              {supplier && !supplierAutomatic && <p className="mt-1 text-xs text-muted-foreground">هذا المورد بمراقبة يدوية: لا يُقرأ موقعه آلياً، وتُدخل نتيجة الفحص بنفسك.</p>}
-            </div>
-            <div><Label>رابط المنتج عند المورد</Label><Input dir="ltr" placeholder="https://" value={url} onChange={(e) => setUrl(e.target.value)} /></div>
-            {supplierAutomatic && <div><Label>رابط ملف بيانات المنتج المصرّح (للمراقبة الآلية)</Label><Input dir="ltr" placeholder="https://" value={feedUrl} onChange={(e) => setFeedUrl(e.target.value)} /></div>}
+            {needsFeed && <div><Label>رابط ملف بيانات المنتج المصرّح (للمراقبة الآلية)</Label><Input dir="ltr" placeholder="https://" value={feedUrl} onChange={(e) => setFeedUrl(e.target.value)} /></div>}
             <div><Label>وصف الرابط (اختياري، مثل اللون)</Label><Input value={label} onChange={(e) => setLabel(e.target.value)} /></div>
+            <p className="text-xs text-muted-foreground">يمكن إضافة أكثر من رابط مورد للمنتج نفسه. لا يتغير اسم أو وصف أو صور أو سعر منتج SiloShop عند الحفظ.</p>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setAdding(false)}>إلغاء</Button>
-            <Button disabled={add.isPending || !picked || !supplierId || !/^https:\/\//i.test(url.trim())} onClick={() => add.mutate()}>
-              {add.isPending && <Loader2 className="ml-1 h-4 w-4 animate-spin" />}ربط
+            <Button variant="outline" onClick={resetAdd}>إلغاء</Button>
+            <Button disabled={add.isPending || !picked || !supplierId || !urlValid || !urlMatches} onClick={() => add.mutate()}>
+              {add.isPending && <Loader2 className="ml-1 h-4 w-4 animate-spin" />}حفظ الرابط
             </Button>
           </DialogFooter>
         </DialogContent>

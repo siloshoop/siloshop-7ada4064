@@ -32,7 +32,43 @@ export const EVENT_LABELS: Record<string, string> = {
   fx_rate: "سعر صرف",
   settings: "إعدادات المراقب",
   supplier_saved: "حفظ مورد",
+  page_read: "قراءة صفحة المورد",
+  supplier_info: "بيانات المورد (إدخال يدوي)",
+  link_replaced: "استبدال رابط المورد",
+  cost_source: "مصدر التكلفة",
 };
+export const SOURCE_LABELS: Record<string, string> = {
+  page_read: "قراءة فعلية من صفحة المورد", owner_entry: "إدخال يدوي", worker: "ملف بيانات المورد",
+};
+/** What a supplier page did not publish in a readable way (so it has to be typed by hand). */
+export const MISSING_LABELS: Record<string, string> = {
+  price: "السعر", price_varies_by_option: "السعر (يختلف حسب الخيار)", availability: "حالة التوفر", sizes: "المقاسات", colors: "الألوان",
+  option_availability: "توفر كل مقاس/لون", images: "الصور", description: "الوصف",
+};
+export const COST_SOURCE_LABELS: Record<string, string> = {
+  unset: "لم يُحدَّد", only_link: "الرابط الوحيد المسعَّر", link: "رابط محدد", highest: "أعلى سعر مورد", lowest: "أقل سعر مورد",
+};
+
+export interface SupplierInfo {
+  name?: string; description?: string; brand?: string; sku?: string; images?: string[]; sizes?: string[]; colors?: string[];
+  options?: { key: string; size?: string; color?: string; available?: boolean | null; price?: number }[];
+  price_seen?: number; currency_seen?: string; availability_seen?: boolean | null; final_url?: string; missing?: string[];
+}
+export interface SupplierLite { id: string; name: string; allowed_hosts: string[]; page_read_enabled: boolean }
+
+/** The supplier whose own domains contain this address (https only); undefined when none matches. */
+export const detectSupplier = <T extends SupplierLite>(rawUrl: string, suppliers: readonly T[]): T | undefined => {
+  let host = "";
+  try {
+    const u = new URL(rawUrl.trim());
+    if (u.protocol !== "https:") return undefined;
+    host = u.hostname.toLowerCase();
+  } catch {
+    return undefined;
+  }
+  return suppliers.find((s) => s.allowed_hosts.some((h) => host === h.toLowerCase() || host.endsWith(`.${h.toLowerCase()}`)));
+};
+export const splitList = (text: string) => text.split(/[\n,،]+/).map((x) => x.trim()).filter(Boolean);
 export const RESULT_LABELS: Record<string, string> = {
   applied: "تم", observed: "رُصد فقط (لم يُطبَّق)", skipped: "تُرك (قرار يدوي)", error: "خطأ", refused: "مرفوض",
 };
@@ -58,13 +94,28 @@ const ERRORS: Record<string, string> = {
   OPTION_NOT_IN_PRODUCT: "أحد الخيارات لا يتبع هذا المنتج.",
   SHIPPING_RULE_INCOMPLETE: "قاعدة الشحن تحتاج مبلغاً وعملة معاً.",
   duplicate: "هذا الرابط مضاف لهذا المنتج من قبل.",
+  LINK_NOT_FOUND: "الرابط غير موجود.",
+  INVALID_INFO: "أدخل اسم المنتج لدى المورد أو أحد الحقول على الأقل.",
+  COST_LINK_NOT_IN_PRODUCT: "الرابط المختار لا يتبع هذا المنتج.",
+  PAGE_READ_NEEDS_HOSTS: "حدّد نطاقات موقع المورد أولاً قبل السماح بقراءة صفحاته.",
+  suppliers_page_adapter_needs_permission: "قارئ صفحة المنتج يحتاج تفعيل «قراءة صفحة المنتج» لهذا المورد أولاً.",
+  cost_source_not_chosen: "لهذا المنتج أكثر من رابط مورد مسعَّر. اختر «مصدر التكلفة» ليُحسب السعر.",
+  cost_link_unavailable: "رابط المورد المختار كمصدر للتكلفة غير متاح أو بلا سعر مؤكَّد.",
+  // reading a supplier page
+  page_read_not_enabled: "قراءة صفحات هذا المورد غير مفعّلة (غير مسموحة أو غير مدعومة). أدخل البيانات يدوياً.",
+  url_not_allowed: "الرابط ليس من موقع هذا المورد (يجب أن يبدأ بـ https).",
+  robots_disallowed: "موقع المورد لا يسمح بقراءة هذا العنوان آلياً. أدخل البيانات يدوياً.",
+  robots_unreachable: "تعذّر قراءة قواعد موقع المورد، فلم تُقرأ الصفحة.",
+  blocked_by_supplier: "المورد أوقف القراءة الآلية (صفحة تحقق). لن نتجاوزها؛ أدخل البيانات يدوياً.",
+  no_product_data: "الصفحة لا تنشر بيانات منتج قابلة للقراءة (قد لا يكون الرابط لمنتج).",
+  response_too_large: "صفحة المورد أكبر من الحد المسموح.",
+  price_missing: "السعر مفقود أو غير صالح.",
   // calculation / check problems
   pricing_not_configured: "لم تُضبط إعدادات التسعير بعد.",
   supplier_price_not_verified: "لا يوجد سعر مورد مؤكَّد بعد. أجرِ فحصاً أولاً.",
   mixed_supplier_currencies: "روابط هذا المنتج بعملات مورد مختلفة.",
   shipping_rule_missing: "الشحن «تلقائي» لكن المورد بلا قاعدة شحن معتمدة.",
   selling_currency_unsupported: "عملة بيع المنتج غير مدعومة (دولار أو ليرة سورية جديدة).",
-  price_missing: "السعر مفقود أو غير صالح.",
   availability_missing: "حالة التوفر غير محددة.",
   currency_unsupported: "عملة غير مدعومة.",
   currency_mismatch: "العملة لا تطابق عملة المورد المعتمدة.",
@@ -116,6 +167,7 @@ export interface SupplierCalculation {
   other?: { amount: number; currency: string; converted: number };
   fx?: { pair: string; rate: number; source: string; as_of: string; reversed: boolean }[];
   fx_protection_percent?: number; total_cost?: number; margin_mode?: string; margin_percent?: number;
+  cost_basis?: string; cost_supplier?: string; cost_label?: string | null; cost_link_id?: string; priced_links?: number;
   target_profit?: number; selling_price?: number; price_mode?: string; current_price?: number; current_profit?: number;
   current_margin_percent?: number | null; unprofitable?: boolean; below_target?: boolean; variants_with_own_price?: number;
 }

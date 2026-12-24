@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
@@ -16,7 +17,7 @@ import { CURRENCY_LABELS, METHOD_LABELS, SUPPLIER_CURRENCIES, money, supplierErr
 interface Supplier {
   id: string; code: string; name: string; website: string | null; integration_method: string; adapter: string | null; status: string;
   allowed_hosts: string[]; default_currency: string; min_interval_minutes: number; shipping_rule_amount: number | null;
-  shipping_rule_currency: string | null; notes: string | null;
+  shipping_rule_currency: string | null; notes: string | null; page_read_enabled: boolean; page_read_basis: string | null;
 }
 const EMPTY = { id: "", code: "", name: "", website: "", method: "manual", adapter: "none", status: "active", hosts: "", currency: "TRY", interval: "15", shipAmount: "", shipCurrency: "USD", notes: "" };
 
@@ -57,6 +58,19 @@ const SupplierSuppliersTab = () => {
     onError: (e) => toast({ title: "تعذّر حفظ المورد", description: supplierErrorMessage(e), variant: "destructive" }),
   });
 
+  const pageRead = useMutation({
+    mutationFn: async (a: { id: string; enabled: boolean }) => {
+      const { error } = await supabase.rpc("supplier_monitor_set_page_read", { _supplier_id: a.id, _enabled: a.enabled, _basis: null });
+      if (error) throw error;
+    },
+    onSuccess: () => { toast({ title: "تم الحفظ" }); void queryClient.invalidateQueries({ queryKey: ["supplier-monitor"] }); },
+    onError: (e) => toast({ title: "تعذّر الحفظ", description: supplierErrorMessage(e), variant: "destructive" }),
+  });
+  const togglePageRead = (s: Supplier, enabled: boolean) => {
+    if (enabled && !window.confirm(`السماح بقراءة صفحات منتجات «${s.name}» عند الطلب؟ فعّل ذلك فقط إذا كانت شروط المورد تسمح بالقراءة الآلية. لن نتجاوز أي حجب أو تحقق.`)) return;
+    pageRead.mutate({ id: s.id, enabled });
+  };
+
   const edit = (s: Supplier) => setForm({
     id: s.id, code: s.code, name: s.name, website: s.website ?? "", method: s.integration_method, adapter: s.adapter ?? "none", status: s.status,
     hosts: s.allowed_hosts.join(", "), currency: s.default_currency, interval: String(s.min_interval_minutes),
@@ -90,6 +104,12 @@ const SupplierSuppliersTab = () => {
                 <span dir="ltr" className="text-right">{s.allowed_hosts.join(", ") || "—"}</span>
                 <span>قاعدة الشحن الداخلي: {s.shipping_rule_amount == null ? "غير محددة" : money(s.shipping_rule_amount, s.shipping_rule_currency)}</span>
               </div>
+              <div className="flex flex-wrap items-center gap-2 rounded-lg border p-2 text-sm">
+                <Switch id={`pr-${s.id}`} checked={s.page_read_enabled} disabled={pageRead.isPending} onCheckedChange={(v) => togglePageRead(s, v)} />
+                <Label htmlFor={`pr-${s.id}`}>قراءة بيانات صفحة المنتج عند الطلب</Label>
+                <Badge variant={s.page_read_enabled ? "default" : "secondary"}>{s.page_read_enabled ? "مفعّلة" : "متوقفة — إدخال يدوي"}</Badge>
+                {s.page_read_basis && <p className="w-full text-xs text-muted-foreground">{s.page_read_basis}</p>}
+              </div>
               {s.notes && <p className="text-xs text-muted-foreground">{s.notes}</p>}
             </CardContent>
           </Card>
@@ -122,6 +142,7 @@ const SupplierSuppliersTab = () => {
                     <SelectContent>
                       <SelectItem value="none">لا يوجد (يدوي)</SelectItem>
                       <SelectItem value="json_feed">ملف بيانات JSON مصرّح</SelectItem>
+                      <SelectItem value="page_data">صفحة المنتج نفسها (يتطلب تفعيل قراءة الصفحة)</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

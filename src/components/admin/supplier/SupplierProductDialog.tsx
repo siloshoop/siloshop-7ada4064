@@ -13,13 +13,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 import {
-  CURRENCY_LABELS, EVENT_LABELS, ORIGIN_LABELS, RESULT_LABELS, SUPPLIER_CURRENCIES, SupplierCalculation,
+  COST_SOURCE_LABELS, CURRENCY_LABELS, EVENT_LABELS, ORIGIN_LABELS, RESULT_LABELS, SOURCE_LABELS, SUPPLIER_CURRENCIES, SupplierCalculation,
   money, publicationLabel, supplierErrorMessage, when,
 } from "@/lib/supplierMonitor";
+import SupplierLinkExtras, { SupplierLinkData } from "./SupplierLinkExtras";
 
-interface LinkRow {
-  id: string; supplier_name: string; supplier_url: string; label: string | null; monitoring_status: string; priority: number; automatic: boolean;
-  default_currency: string; supplier_price: number | null; supplier_currency: string | null; supplier_available: boolean | null;
+interface LinkRow extends SupplierLinkData {
+  supplier_name: string; monitoring_status: string; priority: number; automatic: boolean;
+  supplier_price: number | null; supplier_currency: string | null; supplier_available: boolean | null;
   last_success_at: string | null; next_check_at: string | null; consecutive_failures: number; last_error: string | null;
   needs_review: boolean; review_reason: string | null;
 }
@@ -73,6 +74,10 @@ const SupplierProductDialog = ({ productId, onClose }: { productId: string | nul
     const o: Record<string, boolean> = {};
     for (const v of d?.variants ?? []) if (v.link_id === l.id && v.key) o[v.key] = v.supplier_available ?? true;
     setCheckOptions(o);
+    // what the last page read published is offered as a starting point; the owner confirms before saving
+    if (l.supplier_info_source === "page_read" && typeof l.supplier_info?.availability_seen === "boolean" && l.supplier_available == null) {
+      setCheckAvailable(l.supplier_info.availability_seen);
+    }
   };
   const manualCheck = useMutation({
     mutationFn: async (l: LinkRow) => {
@@ -175,6 +180,18 @@ const SupplierProductDialog = ({ productId, onClose }: { productId: string | nul
     onError: fail("تعذّر حفظ المطابقة"),
   });
 
+  const costSource = useMutation({
+    mutationFn: async (value: string) => {
+      const isLink = value.startsWith("link:");
+      const { error } = await supabase.rpc("supplier_monitor_set_cost_source", {
+        _product_id: productId!, _basis: isLink ? "link" : value, _link_id: isLink ? value.slice(5) : null,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => { toast({ title: "تم حفظ مصدر التكلفة" }); refresh(); },
+    onError: fail("تعذّر حفظ مصدر التكلفة"),
+  });
+
   const rollback = useMutation({
     mutationFn: async (id: number) => {
       const { error } = await supabase.rpc("supplier_monitor_rollback", { _event_id: id });
@@ -183,6 +200,11 @@ const SupplierProductDialog = ({ productId, onClose }: { productId: string | nul
     onSuccess: () => { toast({ title: "تم التراجع عن التغيير" }); refresh(); },
     onError: fail("تعذّر التراجع"),
   });
+
+  const mapLinkRow = d?.links.find((l) => l.id === mapLink);
+  const supplierOptionNames = [...new Set([
+    ...(mapLinkRow?.supplier_info?.options ?? []).map((o) => o.key), ...(mapLinkRow?.supplier_info?.sizes ?? []), ...(mapLinkRow?.supplier_info?.colors ?? []),
+  ])];
 
   const c = d?.calculation;
   const cur = d?.product.currency;
@@ -241,16 +263,18 @@ const SupplierProductDialog = ({ productId, onClose }: { productId: string | nul
                     </div>
                     <a href={l.supplier_url} target="_blank" rel="noopener noreferrer" dir="ltr" className="block truncate text-right text-xs text-primary underline">{l.supplier_url}</a>
                     <div className="grid gap-1 text-sm sm:grid-cols-2">
-                      <span>سعر المورد المؤكَّد: {money(l.supplier_price, l.supplier_currency)}</span>
+                      <span>آخر سعر مورد مؤكَّد: {money(l.supplier_price, l.supplier_currency)}</span>
                       <span>التوفر: {l.supplier_available == null ? "لم يُفحص" : l.supplier_available ? "متوفر" : "غير متوفر"}</span>
                       <span>آخر فحص ناجح: {when(l.last_success_at)}</span>
                       <span>الفحص القادم: {l.monitoring_status === "active" ? when(l.next_check_at) : "—"}</span>
                     </div>
+                    <SupplierLinkExtras link={l} onChanged={refresh} />
                     {l.last_error && <p className="text-xs text-destructive">آخر خطأ ({l.consecutive_failures}): {supplierErrorMessage(l.last_error)} — لم يتغير شيء في المنتج.</p>}
                     <div className="flex flex-wrap gap-2">
                       {l.automatic
                         ? <Button size="sm" disabled={queueCheck.isPending} onClick={() => queueCheck.mutate(l.id)}>{l.consecutive_failures > 0 ? "إعادة المحاولة" : "فحص الآن"}</Button>
                         : <Button size="sm" onClick={() => openCheck(l)}>إدخال نتيجة فحص يدوي</Button>}
+                      {l.automatic && <Button size="sm" variant="outline" onClick={() => openCheck(l)}>فحص يدوي</Button>}
                       {l.monitoring_status === "active"
                         ? <Button size="sm" variant="outline" onClick={() => setLink.mutate({ id: l.id, status: "paused" })}>إيقاف مؤقت</Button>
                         : <Button size="sm" variant="outline" onClick={() => setLink.mutate({ id: l.id, status: "active" })}>{l.monitoring_status === "paused" ? "استئناف" : "تفعيل المراقبة"}</Button>}
@@ -267,7 +291,7 @@ const SupplierProductDialog = ({ productId, onClose }: { productId: string | nul
                     </div>
                     {checkLink === l.id && (
                       <div className="space-y-3 rounded-lg bg-muted/40 p-3">
-                        <p className="text-xs text-muted-foreground">أدخل ما تعرضه صفحة المورد الآن. إن لم تكن متأكداً فلا تسجّل شيئاً.</p>
+                        <p className="text-xs text-muted-foreground">أدخل ما تعرضه صفحة المورد الآن. يُحفظ كفحص «إدخال يدوي». إن لم تكن متأكداً فلا تسجّل شيئاً.</p>
                         <div className="grid gap-3 sm:grid-cols-2">
                           <div><Label>سعر المورد ({CURRENCY_LABELS[l.default_currency]})</Label><Input type="number" min={0} step="0.01" dir="ltr" value={checkPrice} onChange={(e) => setCheckPrice(e.target.value)} /></div>
                           <div className="flex items-center gap-2 pt-6"><Switch checked={checkAvailable} onCheckedChange={setCheckAvailable} id={`av-${l.id}`} /><Label htmlFor={`av-${l.id}`}>المنتج متوفر لدى المورد</Label></div>
@@ -297,6 +321,25 @@ const SupplierProductDialog = ({ productId, onClose }: { productId: string | nul
               </TabsContent>
 
               <TabsContent value="pricing" className="space-y-4">
+                {d.links.length > 0 && (
+                  <div className="rounded-xl border p-3">
+                    <Label>مصدر تكلفة المورد</Label>
+                    <Select
+                      value={d.pricing?.cost_basis === "link" && d.pricing?.cost_link_id ? `link:${d.pricing.cost_link_id}` : String(d.pricing?.cost_basis ?? "unset")}
+                      onValueChange={(v) => costSource.mutate(v)} disabled={costSource.isPending}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="unset">لم يُحدَّد (لا يُحسب السعر عند وجود أكثر من رابط مسعَّر)</SelectItem>
+                        {d.links.map((l) => (
+                          <SelectItem key={l.id} value={`link:${l.id}`}>{l.supplier_name}{l.label ? ` — ${l.label}` : ""} ({money(l.supplier_price, l.supplier_currency)})</SelectItem>
+                        ))}
+                        <SelectItem value="highest">أعلى سعر بين الروابط</SelectItem>
+                        <SelectItem value="lowest">أقل سعر بين الروابط</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <p className="mt-1 text-xs text-muted-foreground">لا يُختار أي مورد تلقائياً: عند وجود أكثر من رابط مسعَّر يبقى سعر البيع كما هو حتى تحدد المصدر هنا.</p>
+                  </div>
+                )}
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div><Label>سعر البيع</Label><ModeSelect k="price_mode" /></div>
                   <div><Label>تكلفة الشحن الداخلي</Label><ModeSelect k="shipping_mode" /></div>
@@ -332,7 +375,7 @@ const SupplierProductDialog = ({ productId, onClose }: { productId: string | nul
                   {!c?.ok && <p className="text-sm text-destructive">{supplierErrorMessage(c?.error ?? "")} لن يتغير سعر البيع.</p>}
                   {c?.ok && (
                     <>
-                      <Line label="سعر المورد" value={`${money(c.supplier_price, c.supplier_currency)} → ${money(c.supplier_cost, cur)}`} />
+                      <Line label={`سعر المورد (${COST_SOURCE_LABELS[c.cost_basis ?? ""] ?? "—"}: ${c.cost_supplier ?? ""}${c.cost_label ? ` — ${c.cost_label}` : ""})`} value={`${money(c.supplier_price, c.supplier_currency)} → ${money(c.supplier_cost, cur)}`} />
                       <Line label={`الشحن الداخلي (${c.shipping?.mode === "automatic" ? "تلقائي" : "يدوي"})`} value={`${money(c.shipping?.amount, c.shipping?.currency)} → ${money(c.shipping?.converted, cur)}`} />
                       <Line label="تكاليف أخرى" value={`${money(c.other?.amount, c.other?.currency)} → ${money(c.other?.converted, cur)}`} />
                       {(c.fx ?? []).map((f, i) => (
@@ -371,6 +414,10 @@ const SupplierProductDialog = ({ productId, onClose }: { productId: string | nul
                       })}>اقتراح من المقاس</Button>
                     </div>
                     <p className="text-xs text-muted-foreground">اكتب لكل خيار اسمه كما يظهر عند المورد (مثل M أو 38). الخيار غير المطابَق لا يتأثر بالمراقبة أبداً.</p>
+                    {supplierOptionNames.length > 0
+                      ? <p className="text-xs text-muted-foreground" dir="auto">خيارات المورد المحفوظة لهذا الرابط ({SOURCE_LABELS[mapLinkRow?.supplier_info_source ?? ""] ?? ""}): {supplierOptionNames.join("، ")}</p>
+                      : <p className="text-xs text-muted-foreground">لا توجد مقاسات أو ألوان محفوظة عن هذا الرابط؛ اكتب الأسماء كما تظهر في صفحة المورد.</p>}
+                    <datalist id="supplier-option-names">{supplierOptionNames.map((n) => <option key={n} value={n} />)}</datalist>
                     <div className="max-h-80 space-y-1 overflow-y-auto">
                       {d.variants.map((v) => {
                         const other = v.link_id && v.link_id !== mapLink;
@@ -382,7 +429,7 @@ const SupplierProductDialog = ({ productId, onClose }: { productId: string | nul
                             {v.link_id === mapLink && v.supplier_available === false && <Badge variant="destructive">غير متوفر لدى المورد</Badge>}
                             {other
                               ? <span className="text-xs text-muted-foreground">مطابَق مع رابط آخر ({v.key})</span>
-                              : <Input className="h-8 w-28" dir="ltr" value={map[v.id] ?? ""} onChange={(e) => setMap((m) => ({ ...m, [v.id]: e.target.value }))} />}
+                              : <Input className="h-8 w-32" dir="ltr" list="supplier-option-names" value={map[v.id] ?? ""} onChange={(e) => setMap((m) => ({ ...m, [v.id]: e.target.value }))} />}
                           </div>
                         );
                       })}
@@ -405,6 +452,7 @@ const SupplierProductDialog = ({ productId, onClose }: { productId: string | nul
                         <span className="font-semibold">{EVENT_LABELS[e.event_type] ?? e.event_type}{v ? ` (${variantName(v)})` : ""}</span>
                         <Badge variant={e.result === "error" || e.result === "refused" ? "destructive" : e.result === "applied" ? "default" : "secondary"}>{RESULT_LABELS[e.result] ?? e.result}</Badge>
                         <Badge variant="outline">{ORIGIN_LABELS[e.origin] ?? e.origin}</Badge>
+                        {e.source && SOURCE_LABELS[e.source] && <Badge variant="outline">{SOURCE_LABELS[e.source]}</Badge>}
                         {e.undone && <Badge variant="outline">تم التراجع عنه</Badge>}
                         <span className="mr-auto text-xs text-muted-foreground">{when(e.created_at)}</span>
                       </div>

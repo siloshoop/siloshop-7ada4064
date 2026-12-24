@@ -14,6 +14,7 @@
 - [x] 24 Dec: seller-controlled wording removed from order-status emails (allowlisted statuses that match the saved order, escaped, seller notes labelled); 19 of 35 warnings fixed (suspended/banned accounts, former staff, coupon details, ratings, tracking flag, deals, ad rows, finished-order cancel, deletion/contact limits, favorites, push endpoints and links); 11 isolated tests.
 - [x] 24 Dec: two self-cancelling live trials of the whole Sham Cash flow (order, pound amount, receipt, owner approve/reject, refusals for customer, supervisor, other customer, wrong amounts, old app); nothing saved.
 - [ ] 16 warnings left open on purpose (staff-only duplicate alerts and return/reopen decisions, alert trigger by notification id, sign-up code attempts, activity-log connection details, readable hidden categories/options, archived photos, chat last-seen/archived flags): owner decides.
+- [x] 24 Dec (second pass): the 6 warnings left open were handled on the owner's request — seller rejection of a return now waits for staff and closed returns are final; chat files are read per use with no links; seller notes are no longer emailed; contact-form limit left as is (no standard request-limit tool on the backend).
 - [ ] google-services.json: only the owner can download it from Firebase (Android app com.siloshop.app); the build applies it automatically when present at android/app/.
 - [ ] Website publish needed for the notification-link fix in the browser alert worker (server side already live).
 

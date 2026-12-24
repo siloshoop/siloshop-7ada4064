@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { emailNote } from "./emailNote.ts";
 
 const RESEND_API_KEY = (Deno.env.get("RESEND_API_KEY") ?? "").trim().replace(/^["']|["']$/g, "");
 
@@ -41,7 +42,6 @@ const STATUS_LABELS: Record<string, string> = {
   returned: "مرتجع",
   refunded: "تم استرداد المبلغ",
 };
-const MAX_NOTE_LENGTH = 500;
 const normalizeStatus = (status: unknown): string => {
   const s = String(status ?? "").trim().toLowerCase();
   return s === "processing" ? "preparing" : s;
@@ -111,7 +111,7 @@ const handler = async (req: Request): Promise<Response> => {
     const body = (await req.json().catch(() => null)) as Partial<OrderStatusPayload> | null;
     const order_id = typeof body?.order_id === "string" ? body.order_id : "";
     const new_status = typeof body?.new_status === "string" ? body.new_status.trim().toLowerCase() : "";
-    const notes = typeof body?.notes === "string" ? body.notes.trim().slice(0, MAX_NOTE_LENGTH) : "";
+    const requestedNotes = typeof body?.notes === "string" ? body.notes : "";
 
     if (!/^[0-9a-f-]{36}$/i.test(order_id) || !STATUS_LABELS[new_status]) {
       return new Response(
@@ -134,6 +134,10 @@ const handler = async (req: Request): Promise<Response> => {
         .limit(1)
         .maybeSingle(),
     ]);
+
+    // Only staff wording reaches the customer's inbox; a seller's note stays in
+    // the order history inside the store and is never emailed.
+    const notes = emailNote(requestedNotes, Boolean(isAdminRole));
 
     if (!isAdminRole && !vendorItem) {
       return new Response(
@@ -230,7 +234,7 @@ const handler = async (req: Request): Promise<Response> => {
     if (notes) {
       notesHtml = `
         <div style="background-color: #fefce8; border-radius: 8px; padding: 15px; margin: 20px 0; border-right: 4px solid #eab308;">
-          <p style="margin: 0;"><strong>${isAdminRole ? "ملاحظات" : "ملاحظات البائع"}:</strong> ${esc(notes)}</p>
+          <p style="margin: 0;"><strong>ملاحظات:</strong> ${esc(notes)}</p>
         </div>
       `;
     }

@@ -128,27 +128,53 @@ export const uploadChatFiles = async (
   return { attachments, errors };
 };
 
-const signedCache = new Map<string, { url: string; expires: number }>();
+const isLegacyUrl = (pathOrUrl: string) => /^https?:\/\//.test(pathOrUrl);
 
-/** Signed URL for a private chat file (or the raw value for legacy public URLs). */
-export const getChatFileUrl = async (pathOrUrl: string): Promise<string | null> => {
-  if (!pathOrUrl) return null;
-  if (/^https?:\/\//.test(pathOrUrl)) return pathOrUrl;
-
-  const cached = signedCache.get(pathOrUrl);
-  if (cached && cached.expires > Date.now()) return cached.url;
-
-  const { data, error } = await supabase.storage
-    .from(CHAT_BUCKET)
-    .createSignedUrl(pathOrUrl, 3600);
-  if (error || !data?.signedUrl) return null;
-
-  signedCache.set(pathOrUrl, {
-    url: data.signedUrl,
-    expires: Date.now() + 55 * 60 * 1000,
-  });
-  return data.signedUrl;
+/**
+ * Reads a private chat file with the signed-in account. Access is checked by the
+ * server on every read, so no shareable link exists that could outlive the
+ * account's access (suspension, leaving the conversation).
+ */
+export const downloadChatFile = async (path: string): Promise<Blob | null> => {
+  if (!path || isLegacyUrl(path)) return null;
+  const { data, error } = await supabase.storage.from(CHAT_BUCKET).download(path);
+  if (error || !data || !data.size) return null;
+  return data;
 };
+
+// In-page picture addresses (blob:), usable only inside this open page.
+const pictureCache = new Map<string, Promise<string | null>>();
+
+/** Address for showing a chat picture: an in-page copy, or the raw legacy public URL. */
+export const getChatImageUrl = (pathOrUrl: string): Promise<string | null> => {
+  if (!pathOrUrl) return Promise.resolve(null);
+  if (isLegacyUrl(pathOrUrl)) return Promise.resolve(pathOrUrl);
+  let pending = pictureCache.get(pathOrUrl);
+  if (!pending) {
+    pending = downloadChatFile(pathOrUrl).then((blob) => {
+      if (!blob) {
+        pictureCache.delete(pathOrUrl);
+        return null;
+      }
+      return URL.createObjectURL(blob);
+    });
+    pictureCache.set(pathOrUrl, pending);
+  }
+  return pending;
+};
+
+/** Forget loaded pictures (sign-out), so nothing stays readable in the page. */
+export const clearChatFileCache = () => {
+  for (const pending of pictureCache.values()) {
+    void pending.then((url) => url && URL.revokeObjectURL(url));
+  }
+  pictureCache.clear();
+};
+
+// Loaded pictures never follow a previous account in the same open page.
+supabase.auth?.onAuthStateChange?.((event) => {
+  if (event === "SIGNED_OUT") clearChatFileCache();
+});
 
 export const formatBytes = (bytes: number) => {
   if (!bytes) return "";

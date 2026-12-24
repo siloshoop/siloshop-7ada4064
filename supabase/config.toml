@@ -11,3 +11,5 @@ project_id = "cflrdbkvpzzilazdufmh"
     verify_jwt = false
   [functions.review-photo-visibility]
     verify_jwt = false
+  [functions.supplier-monitor-worker]
+    verify_jwt = false

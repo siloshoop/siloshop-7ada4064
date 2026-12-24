@@ -14,6 +14,7 @@ export const notificationTarget = (
 ): string | null => {
   if (type === "staff_store_request") return "/admin/seller-applications";
   if (type === "staff_product_added") return "/admin/products";
+  if (type === "supplier_monitor") return relatedId ? `/admin/supplier-monitor?tab=products&product=${relatedId}` : "/admin/supplier-monitor";
   if (type === "staff_customer_registered") return "/notifications";
   if (type === "seller_approved" || type === "seller_reactivated") return "/dashboard";
   if (type === "seller_rejected" || type === "seller_suspended") return "/seller/application";

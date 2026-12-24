@@ -4616,6 +4616,461 @@ export type Database = {
           },
         ]
       }
+      supplier_check_jobs: {
+        Row: {
+          duration_ms: number | null
+          error: string | null
+          finished_at: string | null
+          id: number
+          link_id: string
+          queued_at: string
+          started_at: string | null
+          status: string
+          trigger: string
+        }
+        ComputedFields: never
+        Insert: {
+          duration_ms?: number | null
+          error?: string | null
+          finished_at?: string | null
+          id?: number
+          link_id: string
+          queued_at?: string
+          started_at?: string | null
+          status?: string
+          trigger?: string
+        }
+        Update: {
+          duration_ms?: number | null
+          error?: string | null
+          finished_at?: string | null
+          id?: number
+          link_id?: string
+          queued_at?: string
+          started_at?: string | null
+          status?: string
+          trigger?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_check_jobs_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_product_links"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      supplier_fx_rates: {
+        Row: {
+          base_currency: string
+          created_at: string
+          created_by: string | null
+          effective_at: string
+          id: number
+          note: string | null
+          quote_currency: string
+          rate: number
+          source: string
+          syp_unit: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          base_currency: string
+          created_at?: string
+          created_by?: string | null
+          effective_at?: string
+          id?: number
+          note?: string | null
+          quote_currency: string
+          rate: number
+          source: string
+          syp_unit?: string | null
+        }
+        Update: {
+          base_currency?: string
+          created_at?: string
+          created_by?: string | null
+          effective_at?: string
+          id?: number
+          note?: string | null
+          quote_currency?: string
+          rate?: number
+          source?: string
+          syp_unit?: string | null
+        }
+        Relationships: []
+      }
+      supplier_monitor_events: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          error: string | null
+          event_type: string
+          id: number
+          link_id: string | null
+          new_value: Json | null
+          old_value: Json | null
+          origin: string
+          product_id: string | null
+          result: string
+          reverts_event_id: number | null
+          snapshot: Json | null
+          source: string | null
+          supplier_id: string | null
+          variant_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          error?: string | null
+          event_type: string
+          id?: number
+          link_id?: string | null
+          new_value?: Json | null
+          old_value?: Json | null
+          origin: string
+          product_id?: string | null
+          result: string
+          reverts_event_id?: number | null
+          snapshot?: Json | null
+          source?: string | null
+          supplier_id?: string | null
+          variant_id?: string | null
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          error?: string | null
+          event_type?: string
+          id?: number
+          link_id?: string | null
+          new_value?: Json | null
+          old_value?: Json | null
+          origin?: string
+          product_id?: string | null
+          result?: string
+          reverts_event_id?: number | null
+          snapshot?: Json | null
+          source?: string | null
+          supplier_id?: string | null
+          variant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_monitor_events_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_product_links"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      supplier_monitor_settings: {
+        Row: {
+          apply_changes: boolean
+          failure_alert_threshold: number
+          fx_max_age_days: number
+          id: number
+          last_tick_at: string | null
+          last_tick_result: Json | null
+          manual_review_hours: number
+          master_enabled: boolean
+          max_jobs_per_tick: number
+          tick_minutes: number
+          updated_at: string
+          updated_by: string | null
+          worker_last_seen_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          apply_changes?: boolean
+          failure_alert_threshold?: number
+          fx_max_age_days?: number
+          id?: number
+          last_tick_at?: string | null
+          last_tick_result?: Json | null
+          manual_review_hours?: number
+          master_enabled?: boolean
+          max_jobs_per_tick?: number
+          tick_minutes?: number
+          updated_at?: string
+          updated_by?: string | null
+          worker_last_seen_at?: string | null
+        }
+        Update: {
+          apply_changes?: boolean
+          failure_alert_threshold?: number
+          fx_max_age_days?: number
+          id?: number
+          last_tick_at?: string | null
+          last_tick_result?: Json | null
+          manual_review_hours?: number
+          master_enabled?: boolean
+          max_jobs_per_tick?: number
+          tick_minutes?: number
+          updated_at?: string
+          updated_by?: string | null
+          worker_last_seen_at?: string | null
+        }
+        Relationships: []
+      }
+      supplier_product_links: {
+        Row: {
+          consecutive_failures: number
+          created_at: string
+          created_by: string | null
+          feed_url: string | null
+          id: string
+          label: string | null
+          last_checked_at: string | null
+          last_error: string | null
+          last_success_at: string | null
+          monitoring_status: string
+          needs_review: boolean
+          next_check_at: string | null
+          priority: number
+          product_id: string
+          review_reason: string | null
+          supplier_available: boolean | null
+          supplier_currency: string | null
+          supplier_id: string
+          supplier_price: number | null
+          supplier_url: string
+        }
+        ComputedFields: never
+        Insert: {
+          consecutive_failures?: number
+          created_at?: string
+          created_by?: string | null
+          feed_url?: string | null
+          id?: string
+          label?: string | null
+          last_checked_at?: string | null
+          last_error?: string | null
+          last_success_at?: string | null
+          monitoring_status?: string
+          needs_review?: boolean
+          next_check_at?: string | null
+          priority?: number
+          product_id: string
+          review_reason?: string | null
+          supplier_available?: boolean | null
+          supplier_currency?: string | null
+          supplier_id: string
+          supplier_price?: number | null
+          supplier_url: string
+        }
+        Update: {
+          consecutive_failures?: number
+          created_at?: string
+          created_by?: string | null
+          feed_url?: string | null
+          id?: string
+          label?: string | null
+          last_checked_at?: string | null
+          last_error?: string | null
+          last_success_at?: string | null
+          monitoring_status?: string
+          needs_review?: boolean
+          next_check_at?: string | null
+          priority?: number
+          product_id?: string
+          review_reason?: string | null
+          supplier_available?: boolean | null
+          supplier_currency?: string | null
+          supplier_id?: string
+          supplier_price?: number | null
+          supplier_url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_product_links_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_product_links_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      supplier_product_pricing: {
+        Row: {
+          below_target: boolean
+          fx_protection_percent: number
+          internal_shipping_cost: number
+          internal_shipping_currency: string
+          last_calculated_at: string | null
+          last_calculation: Json | null
+          manual_profit_amount: number
+          margin_mode: string
+          margin_percent: number
+          other_costs: number
+          other_costs_currency: string
+          price_mode: string
+          product_id: string
+          shipping_mode: string
+          unprofitable: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          below_target?: boolean
+          fx_protection_percent?: number
+          internal_shipping_cost?: number
+          internal_shipping_currency?: string
+          last_calculated_at?: string | null
+          last_calculation?: Json | null
+          manual_profit_amount?: number
+          margin_mode?: string
+          margin_percent?: number
+          other_costs?: number
+          other_costs_currency?: string
+          price_mode?: string
+          product_id: string
+          shipping_mode?: string
+          unprofitable?: boolean
+          updated_at?: string
+        }
+        Update: {
+          below_target?: boolean
+          fx_protection_percent?: number
+          internal_shipping_cost?: number
+          internal_shipping_currency?: string
+          last_calculated_at?: string | null
+          last_calculation?: Json | null
+          manual_profit_amount?: number
+          margin_mode?: string
+          margin_percent?: number
+          other_costs?: number
+          other_costs_currency?: string
+          price_mode?: string
+          product_id?: string
+          shipping_mode?: string
+          unprofitable?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_product_pricing_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      supplier_variant_links: {
+        Row: {
+          disabled_by_monitor: boolean
+          id: string
+          last_checked_at: string | null
+          link_id: string
+          pending_apply: boolean
+          supplier_available: boolean | null
+          supplier_option_key: string
+          variant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          disabled_by_monitor?: boolean
+          id?: string
+          last_checked_at?: string | null
+          link_id: string
+          pending_apply?: boolean
+          supplier_available?: boolean | null
+          supplier_option_key: string
+          variant_id: string
+        }
+        Update: {
+          disabled_by_monitor?: boolean
+          id?: string
+          last_checked_at?: string | null
+          link_id?: string
+          pending_apply?: boolean
+          supplier_available?: boolean | null
+          supplier_option_key?: string
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_variant_links_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_product_links"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_variant_links_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: true
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      suppliers: {
+        Row: {
+          adapter: string | null
+          allowed_hosts: string[]
+          code: string
+          created_at: string
+          default_currency: string
+          id: string
+          integration_method: string
+          min_interval_minutes: number
+          name: string
+          notes: string | null
+          shipping_rule_amount: number | null
+          shipping_rule_currency: string | null
+          status: string
+          updated_at: string
+          website: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          adapter?: string | null
+          allowed_hosts?: string[]
+          code: string
+          created_at?: string
+          default_currency?: string
+          id?: string
+          integration_method?: string
+          min_interval_minutes?: number
+          name: string
+          notes?: string | null
+          shipping_rule_amount?: number | null
+          shipping_rule_currency?: string | null
+          status?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          adapter?: string | null
+          allowed_hosts?: string[]
+          code?: string
+          created_at?: string
+          default_currency?: string
+          id?: string
+          integration_method?: string
+          min_interval_minutes?: number
+          name?: string
+          notes?: string | null
+          shipping_rule_amount?: number | null
+          shipping_rule_currency?: string | null
+          status?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
       suppressed_emails: {
         Row: {
           created_at: string
@@ -6197,6 +6652,217 @@ export type Database = {
           _store_name: string
         }
         Returns: string
+      }
+      supplier_fx_lookup: {
+        Args: { _from: string; _to: string }
+        Returns: {
+          detail: Json
+          problem: string
+          rate: number
+        }[]
+      }
+      supplier_monitor_add_fx_rate: {
+        Args: {
+          _as_of: string
+          _base: string
+          _confirm: boolean
+          _note: string
+          _quote: string
+          _rate: number
+          _source: string
+        }
+        Returns: Json
+      }
+      supplier_monitor_alert: {
+        Args: { _kind: string; _message: string; _ref: string; _title: string }
+        Returns: undefined
+      }
+      supplier_monitor_apply_observation: {
+        Args: { _link_id: string; _obs: Json; _origin: string; _source: string }
+        Returns: Json
+      }
+      supplier_monitor_calculate: {
+        Args: { _product_id: string }
+        Returns: Json
+      }
+      supplier_monitor_claim_jobs: { Args: { _limit?: number }; Returns: Json }
+      supplier_monitor_finish_job: {
+        Args: {
+          _duration_ms: number
+          _error: string
+          _job_id: number
+          _obs: Json
+        }
+        Returns: Json
+      }
+      supplier_monitor_kick_worker: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      supplier_monitor_link_product: {
+        Args: {
+          _feed_url?: string
+          _label?: string
+          _product_id: string
+          _supplier_id: string
+          _url: string
+        }
+        Returns: string
+      }
+      supplier_monitor_list_links: {
+        Args: {
+          _filter?: string
+          _limit?: number
+          _offset?: number
+          _search?: string
+        }
+        Returns: Json
+      }
+      supplier_monitor_log: {
+        Args: {
+          _error?: string
+          _link: string
+          _new: Json
+          _old: Json
+          _origin: string
+          _product: string
+          _result: string
+          _reverts?: number
+          _source: string
+          _supplier: string
+          _type: string
+          _variant: string
+        }
+        Returns: number
+      }
+      supplier_monitor_manual_check: {
+        Args: { _link_id: string; _obs: Json }
+        Returns: Json
+      }
+      supplier_monitor_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      supplier_monitor_product_detail: {
+        Args: { _product_id: string }
+        Returns: Json
+      }
+      supplier_monitor_queue_check: {
+        Args: { _link_id: string }
+        Returns: Json
+      }
+      supplier_monitor_record_failure: {
+        Args: {
+          _error: string
+          _link_id: string
+          _origin: string
+          _source: string
+        }
+        Returns: Json
+      }
+      supplier_monitor_remove_link: {
+        Args: { _link_id: string }
+        Returns: undefined
+      }
+      supplier_monitor_reprice: {
+        Args: { _origin: string; _product_id: string; _source: string }
+        Returns: Json
+      }
+      supplier_monitor_require_owner: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      supplier_monitor_rollback: { Args: { _event_id: number }; Returns: Json }
+      supplier_monitor_save_pricing: {
+        Args: {
+          _fx_protection_percent: number
+          _internal_shipping_cost: number
+          _internal_shipping_currency: string
+          _manual_price?: number
+          _manual_profit_amount: number
+          _margin_mode: string
+          _margin_percent: number
+          _other_costs: number
+          _other_costs_currency: string
+          _price_mode: string
+          _product_id: string
+          _shipping_mode: string
+        }
+        Returns: Json
+      }
+      supplier_monitor_save_supplier: {
+        Args: {
+          _adapter: string
+          _code: string
+          _currency: string
+          _hosts: string[]
+          _id: string
+          _method: string
+          _min_interval: number
+          _name: string
+          _notes: string
+          _ship_amount: number
+          _ship_currency: string
+          _status: string
+          _website: string
+        }
+        Returns: string
+      }
+      supplier_monitor_search_products: { Args: { _q: string }; Returns: Json }
+      supplier_monitor_set_fx_rate: {
+        Args: {
+          _base: string
+          _confirm_large_change?: boolean
+          _note?: string
+          _quote: string
+          _rate: number
+        }
+        Returns: Json
+      }
+      supplier_monitor_set_link: {
+        Args: {
+          _clear_review?: boolean
+          _link_id: string
+          _priority?: number
+          _status?: string
+        }
+        Returns: undefined
+      }
+      supplier_monitor_set_variant_map: {
+        Args: { _link_id: string; _map: Json }
+        Returns: number
+      }
+      supplier_monitor_sync_schedule: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      supplier_monitor_tick: { Args: Record<PropertyKey, never>; Returns: Json }
+      supplier_monitor_update_settings: {
+        Args: {
+          _apply: boolean
+          _failure_alert_threshold?: number
+          _fx_max_age_days?: number
+          _manual_review_hours?: number
+          _master: boolean
+          _tick_minutes: number
+        }
+        Returns: Json
+      }
+      supplier_monitor_validate_observation: {
+        Args: { _expected_currency: string; _obs: Json }
+        Returns: string
+      }
+      supplier_owned_product: {
+        Args: { _product_id: string }
+        Returns: boolean
+      }
+      supplier_publication_state: {
+        Args: { _product_id: string }
+        Returns: Json
+      }
+      supplier_url_host_allowed: {
+        Args: { _hosts: string[]; _url: string }
+        Returns: boolean
       }
       suspend_seller: {
         Args: { _reason: string; _user_id: string }

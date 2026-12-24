@@ -3,7 +3,7 @@ import {
   FolderTree, Tag, LayoutTemplate, Image, Flag, MessagesSquare, Bell,
   BarChart3, DollarSign, Globe, Wallet, ToggleLeft, ScrollText, ShieldAlert,
   CreditCard, RotateCcw, Megaphone, UserCog, FileClock, Star, Ticket, Boxes,
-  FileText, Settings, SlidersHorizontal, MapPin, Receipt,
+  FileText, Settings, SlidersHorizontal, MapPin, Receipt, Radar,
 } from "lucide-react";
 import type { FeatureFlagKey } from "@/hooks/useFeatureFlags";
 
@@ -73,6 +73,12 @@ export const ADMIN_MODULES: AdminModule[] = [
     href: "/admin/sham-cash-payments",
     icon: Receipt,
   },
+  {
+    label: "مراقب الموردين الذكي",
+    description: "أسعار وتوفر الموردين لمنتجات SiloShop",
+    href: "/admin/supplier-monitor",
+    icon: Radar,
+  },
 ];
 
 /** Modules that stay hidden until their feature flag is activated. */
@@ -83,6 +89,7 @@ export const OWNER_ONLY_ADMIN_HREFS: readonly string[] = [
   "/admin", "/admin/orders", "/admin/payments", "/admin/reports", "/admin/statistics",
   "/admin/revenue", "/admin/coupons", "/admin/categories", "/admin/roles", "/admin/ads",
   "/admin/features", "/admin/platform-products", "/admin/sham-cash", "/admin/sham-cash-payments",
+  "/admin/supplier-monitor",
 ];
 
 export const canAccessAdminModule = (href: string, role: string | null, permissions: readonly string[] = []) => {

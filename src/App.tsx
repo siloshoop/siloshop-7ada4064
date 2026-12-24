@@ -93,6 +93,7 @@ const AdminRevenue = lazy(() => import("./pages/admin/Revenue"));
 const FeatureFlagsPage = lazy(() => import("./pages/admin/FeatureFlagsPage"));
 const ShamCashSettings = lazy(() => import("./pages/admin/ShamCashSettings"));
 const ShamCashPayments = lazy(() => import("./pages/admin/ShamCashPayments"));
+const SupplierMonitor = lazy(() => import("./pages/admin/SupplierMonitor"));
 const ShamCashPayment = lazy(() => import("./pages/ShamCashPayment"));
 const AdminPayments = lazy(() => import("./pages/admin/AdminPayments"));
 const AdminStores = lazy(() => import("./pages/admin/AdminStores"));
@@ -272,6 +273,7 @@ const App = () => (
             <Route path="/admin/platform-products/:id/edit" element={<RequireRole role="super_admin"><EditProduct platform /></RequireRole>} />
             <Route path="/admin/sham-cash" element={<RequireRole role="super_admin"><ShamCashSettings /></RequireRole>} />
             <Route path="/admin/sham-cash-payments" element={<RequireRole role="super_admin"><ShamCashPayments /></RequireRole>} />
+            <Route path="/admin/supplier-monitor" element={<RequireRole role="super_admin"><SupplierMonitor /></RequireRole>} />
             <Route path="/admin/users/:id" element={<RequireRole role="moderator"><AdminUserDetail /></RequireRole>} />
             <Route path="/admin/stores" element={<RequireRole role="moderator"><AdminStores /></RequireRole>} />
             <Route path="/admin/payments" element={<RequireRole role="super_admin"><AdminPayments /></RequireRole>} />

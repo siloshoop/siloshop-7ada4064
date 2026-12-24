@@ -659,6 +659,13 @@
       "when": 1798102396478,
       "tag": "0093_security_hardening_categories_store_requests_suspended_reviews_returns",
       "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1798106840298,
+      "tag": "0094_supplier_monitor",
+      "breakpoints": true
     }
   ]
 }

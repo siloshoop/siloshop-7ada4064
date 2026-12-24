@@ -652,6 +652,13 @@
       "when": 1798101427121,
       "tag": "0092_store_assets_drop_name_based_public_read",
       "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "7",
+      "when": 1798102396478,
+      "tag": "0093_security_hardening_categories_store_requests_suspended_reviews_returns",
+      "breakpoints": true
     }
   ]
 }

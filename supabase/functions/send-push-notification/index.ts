@@ -127,13 +127,15 @@ serve(async (req) => {
 
     const supabase = createClient(supabaseUrl, supabaseKey);
 
+    // Free-text pushes to a chosen account are the platform owner's alone;
+    // supervisors send alerts only through the audited in-app notification flow.
     const { data: isAdmin } = await supabase.rpc("has_role", {
       _user_id: userData.user.id,
-      _role: "admin",
+      _role: "super_admin",
     });
     if (!isAdmin) {
       return new Response(
-        JSON.stringify({ error: "Forbidden - admin only" }),
+        JSON.stringify({ error: "Forbidden - owner only" }),
         { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }

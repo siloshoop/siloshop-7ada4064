@@ -398,3 +398,8 @@
 - [x] New deep scan on the latest code: 18 warnings; 12 fixed in migration 0090 (sales counts, coupons of closed stores, suspended accounts in reviews/chat, hidden products' deals/reviews/replies, delivery ratings, repeat product rejection, stock on reopened orders).
 - [ ] Left open for the owner's decision (by design or low impact): seller rejects a return first and staff can overturn it (3 entries), seller notes in order emails, chat file links valid up to 1 hour, contact form limit per email.
 - [ ] Owner: verify the Play upload key fingerprint (docs/android-signing.md), add android/app/google-services.json, build and publish signed 1.0.2 (17), publish the website, publish platform products, first real in-app Sham Cash order.
+
+## Security issues selected Dec 24 (12 issues, third pass)
+- [x] Fixed in migration 0093 + send-push-notification: owner-only subcategory edits, store requests start pending, suspended stores lose violation/stock reads, suspended accounts lose chat reads, reviews/replies follow product visibility, reopened orders count coupons and sale units again, returns cannot repeat a line or exceed the bought quantity, direct pushes owner-only.
+- [x] Marked not applicable: suspended seller reading own store request, staff notes in order emails, store logo links valid up to 1 hour, review photos of hidden listings.
+- [ ] Owner to decide (same pattern, read but not changed): suspended stores still read their own orders, order items, payments, payouts, coupons, returns, followers and product review log; supervisors can still edit brands and partners; suspended accounts still read their notifications, chat seat row and return messages.

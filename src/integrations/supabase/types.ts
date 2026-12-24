@@ -1160,6 +1160,7 @@ export type Database = {
           email: string
           expires_at: string
           id: string
+          legacy_attempts: number
           updated_at: string
           used_at: string | null
         }
@@ -1171,6 +1172,7 @@ export type Database = {
           email: string
           expires_at: string
           id?: string
+          legacy_attempts?: number
           updated_at?: string
           used_at?: string | null
         }
@@ -1181,6 +1183,7 @@ export type Database = {
           email?: string
           expires_at?: string
           id?: string
+          legacy_attempts?: number
           updated_at?: string
           used_at?: string | null
         }

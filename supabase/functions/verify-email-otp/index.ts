@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { otpAttemptTally } from '../_shared/otpAttempts.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -40,8 +41,7 @@ function timingSafeEqual(a: string, b: string): boolean {
   return diff === 0
 }
 
-// Brute-force limits
-const MAX_CODE_ATTEMPTS = 5
+// Brute-force limits (per-code tallies live in ../_shared/otpAttempts.ts)
 const RATE_MAX_ATTEMPTS = 20
 const RATE_WINDOW_MS = 15 * 60 * 1000
 
@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405)
 
-  let body: { email?: unknown; code?: unknown }
+  let body: { email?: unknown; code?: unknown; password?: unknown }
   try {
     body = await req.json()
   } catch {
@@ -58,6 +58,7 @@ Deno.serve(async (req) => {
 
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
   const code = typeof body.code === 'string' ? body.code.trim() : ''
+  const password = typeof body.password === 'string' && body.password.length <= 200 ? body.password : ''
 
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 320) {
     return json({ error: 'invalid_email' }, 400)
@@ -93,7 +94,7 @@ Deno.serve(async (req) => {
 
   const { data: record, error: readError } = await supabase
     .from('email_verification_codes')
-    .select('id, code_hash, expires_at, used_at, attempts')
+    .select('id, code_hash, expires_at, used_at, attempts, legacy_attempts')
     .eq('email', email)
     .maybeSingle()
 
@@ -104,13 +105,36 @@ Deno.serve(async (req) => {
   if (!record) return json({ error: 'no_code' }, 400)
   if (record.used_at) return json({ error: 'code_used' }, 400)
   if (new Date(record.expires_at).getTime() < Date.now()) return json({ error: 'code_expired' }, 400)
-  if (record.attempts >= MAX_CODE_ATTEMPTS) return json({ error: 'too_many_attempts' }, 429)
+
+  // Proof of the account password: only its holder may spend the owner's tries.
+  // The sign-in service answers "email not confirmed" only when the password is
+  // right; a wrong password is refused here without touching the code at all.
+  let provedPassword = false
+  if (password) {
+    const visitor = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    })
+    const { data: signIn, error: signInError } = await visitor.auth.signInWithPassword({ email, password })
+    if (!signInError && signIn?.session) {
+      provedPassword = true
+      await visitor.auth.signOut().catch(() => undefined)
+    } else if (signInError?.code === 'email_not_confirmed' || /email not confirmed/i.test(signInError?.message ?? '')) {
+      provedPassword = true
+    } else if (signInError?.code === 'invalid_credentials' || /invalid login credentials/i.test(signInError?.message ?? '')) {
+      return json({ error: 'password_invalid' }, 400)
+    } else {
+      console.error('Password proof unavailable', signInError?.code ?? signInError?.status)
+    }
+  }
+
+  const tally = otpAttemptTally(record, provedPassword)
+  if (tally.locked) return json({ error: 'too_many_attempts' }, 429)
 
   const expected = await hashCode(`${email}:${code}`)
   if (!timingSafeEqual(expected, record.code_hash || '')) {
     await supabase
       .from('email_verification_codes')
-      .update({ attempts: record.attempts + 1 })
+      .update({ [tally.column]: tally.used + 1 })
       .eq('id', record.id)
     return json({ error: 'code_invalid' }, 400)
   }

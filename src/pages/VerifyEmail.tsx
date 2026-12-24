@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { getPendingVerifyEmail, clearSignUpDraft, setLastEmail } from "@/lib/authDrafts";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { getPendingVerifyEmail, clearSignUpDraft, setLastEmail, readSignUpSecret } from "@/lib/authDrafts";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, MailCheck, CheckCircle2, AlertCircle, Send } from "lucide-react";
+import { Loader2, MailCheck, CheckCircle2, AlertCircle, Send, Eye, EyeOff } from "lucide-react";
 import { getAuthRedirectOrigin } from "@/lib/shareUrl";
 
 const RESEND_COOLDOWN = 60;
@@ -48,6 +48,13 @@ const VerifyEmail = () => {
   const justSignedUp = params.get("sent") === "1";
   const [email, setEmail] = useState(emailParam);
   const [code, setCode] = useState("");
+  // The account password proves this is the person who signed up, so nobody
+  // else can use up their code attempts. Prefilled from the form they just used.
+  const location = useLocation();
+  const [password, setPassword] = useState(
+    () => (location.state as { password?: string } | null)?.password || readSignUpSecret().password || "",
+  );
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
   const [expiresIn, setExpiresIn] = useState(() => remainingFrom(readIssuedAt(emailParam)));
@@ -138,13 +145,17 @@ const VerifyEmail = () => {
       toast({ title: "الرمز يجب أن يتكون من 6 أرقام", variant: "destructive" });
       return;
     }
+    if (!password) {
+      toast({ title: "أدخل كلمة مرور الحساب", variant: "destructive" });
+      return;
+    }
     setLoading(true);
     try {
       // The 6-digit code is issued, stored and validated by our own backend
       // (single use, 10-minute expiry). It returns a one-time token we exchange
       // for a session, exactly like the provider's own confirmation flow.
       const { data, error: fnError } = await supabase.functions.invoke("verify-email-otp", {
-        body: { email: email.trim().toLowerCase(), code },
+        body: { email: email.trim().toLowerCase(), code, password },
       });
       const result = (data ?? {}) as { success?: boolean; token_hash?: string; error?: string };
       if (fnError || !result.success || !result.token_hash) {
@@ -156,6 +167,7 @@ const VerifyEmail = () => {
           too_many_attempts: "عدد المحاولات كبير، اضغط إعادة إرسال الرمز للحصول على رمز جديد",
           code_invalid: "الرمز غير صحيح. الرمز الصالح هو الموجود في أحدث رسالة وصلتك فقط",
           invalid_code_format: "الرمز يجب أن يتكون من 6 أرقام",
+          password_invalid: "كلمة المرور غير صحيحة. أدخل كلمة المرور التي أنشأت بها الحساب",
         };
         const err = new Error(messages[reason] || messages.code_invalid);
         (err as Error & { handled?: boolean }).handled = true;
@@ -192,7 +204,7 @@ const VerifyEmail = () => {
           ? "الرمز غير صحيح أو تم استبداله. الرمز الصالح هو الموجود في أحدث رسالة وصلتك فقط"
           : "انتهت صلاحية الرمز، اضغط إعادة إرسال الرمز للحصول على رمز جديد";
       }
-      setCode("");
+      if (!/كلمة المرور/.test(description)) setCode("");
       setSendState(expiresIn > 0 ? "sent" : "error");
       setSendMessage(description);
       toast({ title: "فشل التحقق", description, variant: "destructive" });
@@ -230,6 +242,32 @@ const VerifyEmail = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={loading || !!emailParam}
               />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="verify-password">كلمة المرور</Label>
+              <div className="relative">
+                <Input
+                  id="verify-password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  disabled={loading}
+                  className="pl-20"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="absolute left-2 top-1/2 -translate-y-1/2"
+                  aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground">كلمة المرور التي أنشأت بها الحساب، للتأكد من أنك صاحبه.</p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="otp">رمز التحقق</Label>
@@ -273,7 +311,7 @@ const VerifyEmail = () => {
               </div>
             )}
 
-            <Button type="submit" className="w-full" size="lg" disabled={loading || code.length !== 6}>
+            <Button type="submit" className="w-full" size="lg" disabled={loading || code.length !== 6 || !password}>
               {loading ? (
                 <><Loader2 className="ml-2 h-4 w-4 animate-spin" /> جاري التحقق...</>
               ) : (

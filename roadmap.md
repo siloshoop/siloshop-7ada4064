@@ -389,5 +389,6 @@
 - [ ] Owner to decide (found while checking, not changed): a review's author can un-hide their own hidden review; photos of deleted reviews, replaced review photos and deleted products stay in storage.
 - [ ] Publish the website so chat "last seen" uses the new reading (old pages show no last seen until then).
 - [x] Banner files staff-only, seller ratings follow store visibility, announcement dates staff-only (Dec 24). The three warnings were already marked ignored, so the Security tab still lists them that way.
-- [ ] Sign-up code attempts: waiting on owner's answer (keep as is, or ask for the password on the code screen).
+- [x] Sign-up code screen asks for the account password; strangers spend a separate tally (screen checked with a simulated reply; no real sign-up run).
+- [ ] Remove the no-password path for the sign-up code once the old Android version is retired (blocked: owner publishes 1.0.2).
 - [ ] Publish the website: the live «الإعلانات النصية» admin page cannot load its list until then.

@@ -254,7 +254,7 @@ const Auth = () => {
           title: "الحساب غير مفعّل",
           description: "سنرسل رمز تحقق جديد إلى بريدك",
         });
-        navigate(`/verify-email?email=${encodeURIComponent(signInEmail)}`);
+        navigate(`/verify-email?email=${encodeURIComponent(signInEmail)}`, { state: { password: signInPassword } });
         setIsLoading(false);
         return;
       }

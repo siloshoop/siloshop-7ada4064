@@ -2,25 +2,20 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { LISTING_SECTIONS, CONDITIONS, type ListingFields, type ListingSection } from '@/lib/listingSections';
-import { SYRIAN_GOVERNORATES } from '@/lib/syrianGovernorates';
+import { LISTING_SECTIONS, type ListingFields, type ListingSection } from '@/lib/listingSections';
 import { currencySymbol } from '@/lib/currency';
 import { Plus, Trash2 } from 'lucide-react';
 export default function ListingFieldsEditor({ value, onChange, currency, sections, showSection = true }: { value: ListingFields; onChange: (v: ListingFields) => void; currency: string; /** Sections offered; omitted = all (owner forms). */ sections?: readonly ListingSection[]; /** Hide the section picker: the owner's storefront switches decide it. */ showSection?: boolean }) {
   const set = (patch: Partial<ListingFields>) => onChange({ ...value, ...patch });
+  const showWholesale = value.listing_section === 'wholesale';
+  if (!showSection && !showWholesale) return null;
   return <div className="space-y-4 border-b pb-4">
-    <div className="grid gap-4 sm:grid-cols-2">
-      {showSection && <div className="space-y-2"><Label>قسم المنتج</Label><Select value={value.listing_section} onValueChange={v=>set({listing_section:v as ListingSection,product_condition:v==='used'?'good':'new'})}>
+    {showSection && <div className="grid gap-4 sm:grid-cols-2">
+      <div className="space-y-2"><Label>قسم المنتج</Label><Select value={value.listing_section} onValueChange={v=>set({listing_section:v as ListingSection,product_condition:v==='used'?'good':'new'})}>
         <SelectTrigger aria-label="قسم المنتج"><SelectValue /></SelectTrigger><SelectContent>{LISTING_SECTIONS.filter(s=>!sections||sections.includes(s.value)).map(s=><SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}</SelectContent>
-      </Select></div>}
-      <div className="space-y-2"><Label>حالة المنتج</Label><Select value={value.product_condition} disabled={value.listing_section==='new'} onValueChange={v=>set({product_condition:v})}>
-        <SelectTrigger aria-label="حالة المنتج"><SelectValue /></SelectTrigger><SelectContent>{CONDITIONS.filter(c=>value.listing_section!=='used'||c.value!=='new').map(c=><SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}</SelectContent>
       </Select></div>
-      <div className="space-y-2"><Label>موقع المنتج</Label><Select value={value.listing_governorate||'__none__'} onValueChange={v=>set({listing_governorate:v==='__none__'?'':v})}>
-        <SelectTrigger aria-label="موقع المنتج"><SelectValue placeholder="المحافظة" /></SelectTrigger><SelectContent><SelectItem value="__none__">غير محدد</SelectItem>{SYRIAN_GOVERNORATES.map(g=><SelectItem key={g} value={g}>{g}</SelectItem>)}</SelectContent>
-      </Select></div>
-    </div>
-    {value.listing_section==='wholesale'&&<div className="space-y-3">
+    </div>}
+    {showWholesale&&<div className="space-y-3">
       <div className="space-y-2"><Label htmlFor="wholesale-price">سعر الجملة للقطعة ({currencySymbol(currency)})</Label><Input id="wholesale-price" type="number" inputMode="decimal" min="0.01" step="0.01" value={value.wholesale_unit_price} onChange={e=>set({wholesale_unit_price:e.target.value})}/></div>
       <Label>أسعار حسب الكمية</Label>
       {value.wholesale_tiers.map((t,i)=><div key={i} className="grid min-w-0 grid-cols-[1fr_1fr_auto] gap-2">

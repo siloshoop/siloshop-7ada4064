@@ -431,3 +431,4 @@
 - [ ] Publish the website (and a new Android build) so visitors get the hidden sections; until then the live site still shows them.
 - [x] 25 Dec revision: New Products and Shop by Category ON, all 22 category cards ON, Used and Wholesale OFF and hidden from listings, search, direct links and seller filters; no database structure change.
 - [x] 25 Dec: owner removed the «قسم المنتج» picker and the "adding products is stopped" notice from the seller add/edit product forms; the section now comes from the owner's switches and the owner's platform product form keeps its picker.
+- [x] 25 Dec: owner removed «حالة المنتج» and «موقع المنتج» from both the seller form and the owner's platform product form; saved products keep their stored condition and governorate.

@@ -9,3 +9,5 @@ project_id = "cflrdbkvpzzilazdufmh"
     verify_jwt = false
   [functions.push-dispatch]
     verify_jwt = false
+  [functions.review-photo-visibility]
+    verify_jwt = false

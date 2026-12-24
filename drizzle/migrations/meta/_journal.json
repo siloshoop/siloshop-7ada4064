@@ -610,6 +610,13 @@
       "when": 1798093159667,
       "tag": "0086_security_hardening_repeat_actions_hidden_rows",
       "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1798093866449,
+      "tag": "0087_hidden_review_photo_visibility",
+      "breakpoints": true
     }
   ]
 }

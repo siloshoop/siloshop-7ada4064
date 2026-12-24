@@ -443,16 +443,6 @@ const AddProduct = ({ platform = false }: AddProductProps) => {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="name_en">اسم المنتج بالإنجليزية (اختياري)</Label>
-                      <Input
-                        id="name_en"
-                        value={formData.name_en}
-                        onChange={(e) => setFormData({ ...formData, name_en: e.target.value })}
-                        placeholder="Product name in English"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
                       <Label htmlFor="short_description">وصف مختصر (حتى 300 حرف)</Label>
                       <Textarea
                         id="short_description"

@@ -836,14 +836,6 @@ const AddProduct = ({ platform = false }: AddProductProps) => {
                   </AccordionContent>
                 </AccordionItem>
 
-                <AccordionItem value="variants">
-                  <AccordionTrigger>الخيارات والمتغيرات</AccordionTrigger>
-                  <AccordionContent>
-                    <p className="text-sm text-muted-foreground">
-                      يمكنك إضافة متغيرات المنتج (مثل الألوان والمقاسات) بعد حفظ المنتج، من صفحة تعديل المنتج.
-                    </p>
-                  </AccordionContent>
-                </AccordionItem>
               </Accordion>
 
               <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:flex sm:gap-4">

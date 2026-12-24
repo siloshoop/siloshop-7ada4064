@@ -8,6 +8,8 @@ export interface Category {
   color: string | null;
   image_url: string | null;
   sort_order: number;
+  /** Owner switch for the homepage card only; menus and products ignore it. */
+  homepage_enabled: boolean;
 }
 
 export const useCategories = (enabled = true) => {
@@ -17,7 +19,7 @@ export const useCategories = (enabled = true) => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("categories")
-        .select("id, name_ar, icon, color, image_url, sort_order")
+        .select("id, name_ar, icon, color, image_url, sort_order, homepage_enabled")
         .eq("is_active", true)
         .order("sort_order").order("name_ar");
       if (error) throw error;

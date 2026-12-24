@@ -42,3 +42,4 @@
 - Storage removal needs an owner-scoped SELECT policy beside DELETE, or it no-ops.
 - Product previews reuse Product (/product/:id/preview) with RLS reads and no view/cart/compare writes.
 - listing_section (new default) splits sections; wholesale prices only via line_pricing/quote_listing_price; triggers guard subcategory trees.
+- Storefront section/category switches are feature_flags listing_* / shop_by_category and categories.homepage_enabled (owner-only RLS), read through src/lib/storefrontFeatures.ts and enforced for new or moved products by a products trigger; they gate entry points and seller choices only, never product visibility.

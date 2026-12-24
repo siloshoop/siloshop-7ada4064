@@ -2,7 +2,7 @@
 
 **Revised after the owner's answer: category switches hide only the category cards on the homepage. Existing products stay visible.**
 
-**Nothing has been applied.** This is the proposed change, based on what exists today.
+**APPLIED 24 Dec 2026 as migration 0098 after the owner approved it, exactly as written below. Do not apply again.**
 
 ## What I found
 

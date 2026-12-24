@@ -687,6 +687,13 @@
       "when": 1798123657852,
       "tag": "0097_fix_supplier_monitor_15_minute_schedule",
       "breakpoints": true
+    },
+    {
+      "idx": 98,
+      "version": "7",
+      "when": 1798143224126,
+      "tag": "0098_storefront_feature_gates",
+      "breakpoints": true
     }
   ]
 }

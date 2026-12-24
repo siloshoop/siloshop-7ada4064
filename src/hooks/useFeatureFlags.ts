@@ -7,7 +7,9 @@ import { supabase } from "@/integrations/supabase/client";
  * are ALSO enforced server-side (RLS + create_order), so the UI gating here is
  * purely presentational.
  */
-export type FeatureFlagKey = "platform_marketplace" | "sham_cash_payments" | "shipment_tracking";
+export type FeatureFlagKey =
+  | "platform_marketplace" | "sham_cash_payments" | "shipment_tracking"
+  | "listing_new" | "listing_used" | "listing_wholesale" | "shop_by_category";
 
 export interface FeatureFlag {
   key: string;
@@ -23,20 +25,34 @@ export interface FeatureFlag {
  */
 let cache: FeatureFlag[] | null = null;
 let inflight: Promise<FeatureFlag[]> | null = null;
+let fetchedAt = 0;
 const listeners = new Set<(rows: FeatureFlag[]) => void>();
 
 const fetchFlags = async (force = false): Promise<FeatureFlag[]> => {
   if (!force && cache) return Promise.resolve(cache);
   if (!force && inflight) return inflight;
   inflight = (async () => {
-    const { data } = await supabase.rpc("get_public_feature_flags");
-    cache = (data ?? []) as FeatureFlag[];
+    // A failed read keeps the last known switches (or none): features stay hidden rather than guessed.
+    let data: FeatureFlag[] | null = null;
+    try {
+      data = ((await supabase.rpc("get_public_feature_flags")).data ?? null) as FeatureFlag[] | null;
+    } catch { /* offline or unavailable */ }
+    cache = data ?? cache ?? [];
+    fetchedAt = Date.now();
     inflight = null;
     listeners.forEach((fn) => fn(cache as FeatureFlag[]));
     return cache;
   })();
   return inflight;
 };
+
+// Owner switches must reach long-lived tabs and the installed app without a new version:
+// re-read when the app comes back to the foreground, at most once a minute.
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && cache && Date.now() - fetchedAt > 60_000) void fetchFlags(true);
+  });
+}
 
 export const useFeatureFlags = () => {
   const [rows, setRows] = useState<FeatureFlag[]>(cache ?? []);

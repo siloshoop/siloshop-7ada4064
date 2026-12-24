@@ -1,5 +1,7 @@
 import ListingFieldsEditor from "@/components/product/ListingFieldsEditor";
-import { emptyListingFields, listingColumns, listingFromProduct } from "@/lib/listingSections";
+import { emptyListingFields, listingColumns, listingFromProduct, listingSection, type ListingSection } from "@/lib/listingSections";
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
+import { sellerCategoryOptions, sellerSectionOptions } from "@/lib/storefrontFeatures";
 import { flattenSubcategoryTree } from "@/lib/categoryTree";
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -107,6 +109,12 @@ const EditProduct = ({ platform = false }: EditProductProps) => {
   const [newFiles, setNewFiles] = useState<File[]>([]);
   const [newPreviews, setNewPreviews] = useState<string[]>([]);
 
+  // Owner switches: sellers may keep the product's saved section/category but can only move it into enabled ones.
+  const { flags } = useFeatureFlags();
+  const [savedPlacement, setSavedPlacement] = useState<{ section: ListingSection; category: string } | null>(null);
+  const sectionOptions = platform ? undefined : sellerSectionOptions(flags, savedPlacement?.section);
+  const categoryOptions = platform ? categories : sellerCategoryOptions(categories, savedPlacement?.category);
+
   useEffect(() => {
     if (!authLoading && !user) {
       navigate("/auth", { replace: true });
@@ -169,6 +177,7 @@ const EditProduct = ({ platform = false }: EditProductProps) => {
             });
 
             setListing(listingFromProduct(p));
+            setSavedPlacement({ section: listingSection(p.listing_section), category: p.category_id ?? "" });
             setFeatureRows(toFeatureRows(p.features));
             if (platform) setPlatformSettings(platformSettingsFromProduct(p));
             loadColorLinkIds(id).then(setColorLinks, () => setColorLinks([]));
@@ -559,7 +568,7 @@ const EditProduct = ({ platform = false }: EditProductProps) => {
                 <AccordionItem value="basic">
                   <AccordionTrigger>معلومات أساسية</AccordionTrigger>
                   <AccordionContent className="space-y-4">
-                    <ListingFieldsEditor value={listing} onChange={setListing} currency={formData.currency} />
+                    <ListingFieldsEditor value={listing} onChange={setListing} currency={formData.currency} sections={sectionOptions} />
                     <div className="space-y-2">
                       <Label htmlFor="name">اسم المنتج *</Label>
                       <Input
@@ -669,7 +678,7 @@ const EditProduct = ({ platform = false }: EditProductProps) => {
                               <SelectValue placeholder="اختر الفئة الرئيسية" />
                             </SelectTrigger>
                             <SelectContent>
-                              {categories.map((category) => (
+                              {categoryOptions.map((category) => (
                                 <SelectItem key={category.id} value={category.id}>
                                   {category.name_ar}
                                 </SelectItem>

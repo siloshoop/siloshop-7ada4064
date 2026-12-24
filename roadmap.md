@@ -422,3 +422,10 @@
 - [x] Fixed in migration 0093 + send-push-notification: owner-only subcategory edits, store requests start pending, suspended stores lose violation/stock reads, suspended accounts lose chat reads, reviews/replies follow product visibility, reopened orders count coupons and sale units again, returns cannot repeat a line or exceed the bought quantity, direct pushes owner-only.
 - [x] Marked not applicable: suspended seller reading own store request, staff notes in order emails, store logo links valid up to 1 hour, review photos of hidden listings.
 - [ ] Owner to decide (same pattern, read but not changed): suspended stores still read their own orders, order items, payments, payouts, coupons, returns, followers and product review log; supervisors can still edit brands and partners; suspended accounts still read their notifications, chat seat row and return messages.
+
+## Storefront Features Management (24 Dec)
+- [x] Owner approved; migration 0098 applied as reviewed: New / Used / Wholesale / Shop by Category switches and a per-category homepage switch, all OFF; sellers blocked in the database from adding or moving products into switched-off sections or categories. No record deleted.
+- [x] Owner page «إدارة ميزات المتجر» (owner-only route and menu), storefront entry points and homepage category cards follow the switches live, seller add/edit forms offer only enabled choices.
+- [x] Checked: homepage and search on desktop and phone show no section bar or category block and still list products; simulated switch-on shows only the enabled ones; isolated database test of the seller rule; non-owner account refused on the owner page.
+- [ ] Owner page not opened with the real owner account (the session available for checks is not the owner); switches were never clicked against the live store.
+- [ ] Publish the website (and a new Android build) so visitors get the hidden sections; until then the live site still shows them.

@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { broadcastActivationChange } from "@/lib/activationSync";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import { friendlyDbError } from "@/lib/productValidation";
 import SellerLayout from "@/components/seller/SellerLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -314,6 +315,7 @@ const SellerProducts = () => {
     setImporting(true);
     let ok = 0;
     let failed = 0;
+    let lastImportError: unknown = null;
     for (const { data } of parsedRows) {
       const payload: Record<string, unknown> = {
         vendor_id: user.id,
@@ -339,11 +341,11 @@ const SellerProducts = () => {
         seo_description: data.seo_description || null,
       };
       const { error } = await supabase.from("products").insert(payload as any);
-      if (error) failed += 1;
+      if (error) { failed += 1; lastImportError = error; }
       else ok += 1;
     }
     setImporting(false);
-    toast({ title: `تم الاستيراد: ${ok} نجاح، ${failed} فشل` });
+    toast({ title: `تم الاستيراد: ${ok} نجاح، ${failed} فشل`, description: lastImportError ? friendlyDbError(lastImportError) : undefined, variant: lastImportError && ok === 0 ? "destructive" : undefined });
     if (ok > 0) {
       setImportOpen(false);
       resetImport();

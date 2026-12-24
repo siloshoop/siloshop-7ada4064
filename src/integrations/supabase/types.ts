@@ -372,6 +372,7 @@ export type Database = {
           color: string | null
           created_at: string | null
           description: string | null
+          homepage_enabled: boolean
           icon: string | null
           id: string
           image_url: string | null
@@ -392,6 +393,7 @@ export type Database = {
           color?: string | null
           created_at?: string | null
           description?: string | null
+          homepage_enabled?: boolean
           icon?: string | null
           id?: string
           image_url?: string | null
@@ -411,6 +413,7 @@ export type Database = {
           color?: string | null
           created_at?: string | null
           description?: string | null
+          homepage_enabled?: boolean
           icon?: string | null
           id?: string
           image_url?: string | null

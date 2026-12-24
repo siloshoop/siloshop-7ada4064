@@ -170,6 +170,12 @@ export const friendlyDbError = (error: any): string => {
       ? `"${name}" معروض للمعاينة فقط وغير متاح للشراء حالياً.`
       : "هذا المنتج معروض للمعاينة فقط وغير متاح للشراء حالياً.";
   }
+  if (msg.includes("LISTING_SECTION_DISABLED")) {
+    return "هذا القسم متوقف حالياً من إدارة المنصة، ولا يمكن إضافة منتجات فيه.";
+  }
+  if (msg.includes("CATEGORY_DISABLED")) {
+    return "هذه الفئة متوقفة حالياً من إدارة المنصة، ولا يمكن إضافة منتجات فيها.";
+  }
   if (msg.includes("purchase_flag_change_not_allowed")) {
     return "تغيير حالة الشراء متاح للمدير الأعلى فقط.";
   }

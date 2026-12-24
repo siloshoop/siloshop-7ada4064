@@ -6,6 +6,7 @@ import { Flag, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
+import { STOREFRONT_FLAG_KEYS } from "@/lib/storefrontFeatures";
 
 /**
  * Super-admin switchboard for Phase 2 features. Toggling a flag is the ONLY
@@ -42,7 +43,8 @@ const FeatureFlagsManager = () => {
         {loading ? (
           <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
         ) : (
-          rows.map((f) => (
+          // Storefront switches have their own owner page.
+          rows.filter((f) => !STOREFRONT_FLAG_KEYS.includes(f.key)).map((f) => (
             <div
               key={f.key}
               className="flex items-start justify-between gap-4 rounded-lg border p-3"

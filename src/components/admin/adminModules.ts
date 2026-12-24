@@ -3,7 +3,7 @@ import {
   FolderTree, Tag, LayoutTemplate, Image, Flag, MessagesSquare, Bell,
   BarChart3, DollarSign, Globe, Wallet, ToggleLeft, ScrollText, ShieldAlert,
   CreditCard, RotateCcw, Megaphone, UserCog, FileClock, Star, Ticket, Boxes,
-  FileText, Settings, SlidersHorizontal, MapPin, Receipt, Radar,
+  FileText, Settings, SlidersHorizontal, MapPin, Receipt, Radar, Eye,
 } from "lucide-react";
 import type { FeatureFlagKey } from "@/hooks/useFeatureFlags";
 
@@ -50,6 +50,7 @@ export const ADMIN_MODULES: AdminModule[] = [
   { label: "الأدوار والصلاحيات", description: "منح وسحب صلاحيات الإدارة", href: "/admin/roles", icon: UserCog },
   { label: "سجل التدقيق", description: "كل عمليات الإدارة مع القيم السابقة", href: "/admin/audit", icon: FileClock },
   { label: "سجل النشاط", description: "سجل عمليات الإدارة", href: "/admin/activity", icon: ScrollText },
+  { label: "إدارة ميزات المتجر", description: "إظهار وإخفاء الأقسام والفئات في المتجر", href: "/admin/storefront-features", icon: Eye },
   { label: "خصائص المنصة", description: "تشغيل وإيقاف الوحدات المستقبلية", href: "/admin/features", icon: ToggleLeft },
   {
     label: "منتجات المنصة",
@@ -89,7 +90,7 @@ export const OWNER_ONLY_ADMIN_HREFS: readonly string[] = [
   "/admin", "/admin/orders", "/admin/payments", "/admin/reports", "/admin/statistics",
   "/admin/revenue", "/admin/coupons", "/admin/categories", "/admin/roles", "/admin/ads",
   "/admin/features", "/admin/platform-products", "/admin/sham-cash", "/admin/sham-cash-payments",
-  "/admin/supplier-monitor",
+  "/admin/supplier-monitor", "/admin/storefront-features",
 ];
 
 export const canAccessAdminModule = (href: string, role: string | null, permissions: readonly string[] = []) => {

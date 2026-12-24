@@ -91,6 +91,7 @@ const ManagePartners = lazy(() => import("./pages/admin/ManagePartners"));
 const AdminNotifications = lazy(() => import("./pages/admin/AdminNotifications"));
 const AdminRevenue = lazy(() => import("./pages/admin/Revenue"));
 const FeatureFlagsPage = lazy(() => import("./pages/admin/FeatureFlagsPage"));
+const StorefrontFeatures = lazy(() => import("./pages/admin/StorefrontFeatures"));
 const ShamCashSettings = lazy(() => import("./pages/admin/ShamCashSettings"));
 const ShamCashPayments = lazy(() => import("./pages/admin/ShamCashPayments"));
 const SupplierMonitor = lazy(() => import("./pages/admin/SupplierMonitor"));
@@ -268,6 +269,7 @@ const App = () => (
             <Route path="/admin/revenue" element={<RequireRole role="super_admin"><AdminRevenue /></RequireRole>} />
             <Route path="/admin/activity" element={<RequireRole role="admin"><ActivityLogs /></RequireRole>} />
             <Route path="/admin/features" element={<RequireRole role="super_admin"><FeatureFlagsPage /></RequireRole>} />
+            <Route path="/admin/storefront-features" element={<RequireRole role="super_admin"><StorefrontFeatures /></RequireRole>} />
             <Route path="/admin/platform-products" element={<RequireRole role="super_admin"><PlatformProducts /></RequireRole>} />
             <Route path="/admin/platform-products/new" element={<RequireRole role="super_admin"><AddProduct platform /></RequireRole>} />
             <Route path="/admin/platform-products/:id/edit" element={<RequireRole role="super_admin"><EditProduct platform /></RequireRole>} />

@@ -1,4 +1,6 @@
 import ListingSectionNav from "@/components/ListingSectionNav";
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
+import { enabledSections } from "@/lib/storefrontFeatures";
 import { ShoppingCart, Bell, Menu, Heart, User, LogOut, LayoutDashboard, SlidersHorizontal, Gift, Scale, MessageCircle } from "lucide-react";
 import { useFlyToCart } from "@/components/FlyToCart";
 import { Button } from "@/components/ui/button";
@@ -38,6 +40,8 @@ const Navbar = () => {
   const location = useLocation();
   const { user, signOut, loading } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { flags: featureFlags } = useFeatureFlags();
+  const sectionsOn = enabledSections(featureFlags);
   const { compareProducts, compareCount } = useCompareProducts();
   const { cartRef } = useFlyToCart();
   const { count: cartCount, bounce: cartBounce } = useCartCount(user?.id);
@@ -329,9 +333,9 @@ const Navbar = () => {
             >
               الرئيسية
             </NavLink>
-            <NavLink to="/search?section=new" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap">جديد</NavLink>
-            <NavLink to="/search?section=used" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap">مستعمل</NavLink>
-            <NavLink to="/search?section=wholesale" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap">جملة</NavLink>
+            {sectionsOn.includes("new") && <NavLink to="/search?section=new" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap">جديد</NavLink>}
+            {sectionsOn.includes("used") && <NavLink to="/search?section=used" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap">مستعمل</NavLink>}
+            {sectionsOn.includes("wholesale") && <NavLink to="/search?section=wholesale" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap">جملة</NavLink>}
             <NavLink
               to="/turkish-products"
               className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"

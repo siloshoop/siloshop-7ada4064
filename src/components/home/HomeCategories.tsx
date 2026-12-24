@@ -4,13 +4,19 @@ import { useCategories } from "@/hooks/useCategories";
 import { categoryAppearance } from "@/lib/categoryAppearance";
 import SectionHeader from "@/components/home/SectionHeader";
 import { resizedImageUrl, retryWithOriginalImage } from "@/lib/imageUrl";
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
+import { SHOP_BY_CATEGORY_FLAG, homepageCategories } from "@/lib/storefrontFeatures";
 
 const MAX_CATEGORIES = 12;
 
 /** Homepage category cards — shares the cached public category list with the menus. */
 const HomeCategories = () => {
-  const { data: categories = [], isLoading, isError } = useCategories();
-  if (isError || (!isLoading && categories.length === 0)) return null;
+  const { flags } = useFeatureFlags();
+  const blockOn = flags[SHOP_BY_CATEGORY_FLAG] === true;
+  const { data: all = [], isLoading, isError } = useCategories(blockOn);
+  const categories = homepageCategories(flags, all);
+  // Owner switch off (or still unknown): the block is absent, not a placeholder.
+  if (!blockOn || isError || (!isLoading && categories.length === 0)) return null;
 
   const shown = categories.slice(0, MAX_CATEGORIES);
 

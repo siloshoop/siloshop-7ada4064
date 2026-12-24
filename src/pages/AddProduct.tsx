@@ -31,6 +31,8 @@ import PlatformProductSettingsFields from "@/components/admin/PlatformProductSet
 import { emptyPlatformSettings, platformProductColumns, validatePlatformSettings, type PlatformSettings } from "@/lib/platformProductSettings";
 import ColorLinksEditor from "@/components/seller/ColorLinksEditor";
 import { saveColorLinks } from "@/lib/productColorLinks";
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
+import { sellerCategoryOptions, sellerSectionOptions } from "@/lib/storefrontFeatures";
 
 const SHIPPING_CLASSES = [
   { value: "عادي", label: "عادي" },
@@ -102,6 +104,17 @@ const AddProduct = ({ platform = false }: AddProductProps) => {
 
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
+
+  // Owner switches: sellers only see enabled sections and categories (the database enforces the same rule).
+  const { flags, loading: flagsLoading } = useFeatureFlags();
+  const sectionOptions = platform ? undefined : sellerSectionOptions(flags);
+  const categoryOptions = platform ? categories : sellerCategoryOptions(categories);
+  const addingBlocked = !platform && !flagsLoading && sectionOptions?.length === 0;
+  const firstSection = sectionOptions?.[0];
+  useEffect(() => {
+    if (!firstSection || sectionOptions?.includes(listing.listing_section)) return;
+    setListing((prev) => ({ ...prev, listing_section: firstSection, product_condition: firstSection === "used" ? "good" : "new" }));
+  }, [firstSection, listing.listing_section]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -210,6 +223,10 @@ const AddProduct = ({ platform = false }: AddProductProps) => {
   const handleSubmit = async (e: React.FormEvent, asDraft = false) => {
     e.preventDefault();
     if (!user) return;
+    if (addingBlocked || (!platform && flagsLoading)) {
+      toast({ title: "إضافة المنتجات متوقفة", description: "إضافة المنتجات الجديدة متوقفة حالياً من إدارة المنصة.", variant: "destructive" });
+      return;
+    }
 
     if (platform) {
       const platformError = validatePlatformSettings(platformSettings);
@@ -409,11 +426,16 @@ const AddProduct = ({ platform = false }: AddProductProps) => {
           </CardHeader>
           <CardContent className="min-w-0 p-4 pt-0 sm:p-6 sm:pt-0">
             <form onSubmit={handleSubmit} className="space-y-6">
+              {addingBlocked && (
+                <div role="status" className="rounded-lg border border-border bg-muted p-3 text-sm text-foreground">
+                  إضافة المنتجات الجديدة متوقفة حالياً من إدارة المنصة. منتجاتك الحالية تبقى ظاهرة ويمكنك تعديلها.
+                </div>
+              )}
               <Accordion type="multiple" defaultValue={["basic"]} className="w-full">
                 <AccordionItem value="basic">
                   <AccordionTrigger>معلومات أساسية</AccordionTrigger>
                   <AccordionContent className="space-y-4">
-                    <ListingFieldsEditor value={listing} onChange={setListing} currency={formData.currency} />
+                    <ListingFieldsEditor value={listing} onChange={setListing} currency={formData.currency} sections={sectionOptions} />
                     <div className="space-y-2">
                       <Label htmlFor="name">اسم المنتج *</Label>
                       <Input
@@ -521,10 +543,10 @@ const AddProduct = ({ platform = false }: AddProductProps) => {
                             onValueChange={(value) => setFormData({ ...formData, category_id: value })}
                           >
                             <SelectTrigger>
-                              <SelectValue placeholder="اختر الفئة الرئيسية" />
+                              <SelectValue placeholder={categoryOptions.length === 0 && categories.length > 0 ? "لا توجد فئات متاحة حالياً" : "اختر الفئة الرئيسية"} />
                             </SelectTrigger>
                             <SelectContent>
-                              {categories.map((category) => (
+                              {categoryOptions.map((category) => (
                                 <SelectItem key={category.id} value={category.id}>
                                   {category.name_ar}
                                 </SelectItem>

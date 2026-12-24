@@ -6,13 +6,13 @@ import { LISTING_SECTIONS, CONDITIONS, type ListingFields, type ListingSection }
 import { SYRIAN_GOVERNORATES } from '@/lib/syrianGovernorates';
 import { currencySymbol } from '@/lib/currency';
 import { Plus, Trash2 } from 'lucide-react';
-export default function ListingFieldsEditor({ value, onChange, currency, sections }: { value: ListingFields; onChange: (v: ListingFields) => void; currency: string; /** Sections offered; omitted = all (owner forms). */ sections?: readonly ListingSection[] }) {
+export default function ListingFieldsEditor({ value, onChange, currency, sections, showSection = true }: { value: ListingFields; onChange: (v: ListingFields) => void; currency: string; /** Sections offered; omitted = all (owner forms). */ sections?: readonly ListingSection[]; /** Hide the section picker: the owner's storefront switches decide it. */ showSection?: boolean }) {
   const set = (patch: Partial<ListingFields>) => onChange({ ...value, ...patch });
   return <div className="space-y-4 border-b pb-4">
     <div className="grid gap-4 sm:grid-cols-2">
-      <div className="space-y-2"><Label>قسم المنتج</Label><Select value={value.listing_section} onValueChange={v=>set({listing_section:v as ListingSection,product_condition:v==='used'?'good':'new'})}>
+      {showSection && <div className="space-y-2"><Label>قسم المنتج</Label><Select value={value.listing_section} onValueChange={v=>set({listing_section:v as ListingSection,product_condition:v==='used'?'good':'new'})}>
         <SelectTrigger aria-label="قسم المنتج"><SelectValue /></SelectTrigger><SelectContent>{LISTING_SECTIONS.filter(s=>!sections||sections.includes(s.value)).map(s=><SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}</SelectContent>
-      </Select></div>
+      </Select></div>}
       <div className="space-y-2"><Label>حالة المنتج</Label><Select value={value.product_condition} disabled={value.listing_section==='new'} onValueChange={v=>set({product_condition:v})}>
         <SelectTrigger aria-label="حالة المنتج"><SelectValue /></SelectTrigger><SelectContent>{CONDITIONS.filter(c=>value.listing_section!=='used'||c.value!=='new').map(c=><SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}</SelectContent>
       </Select></div>

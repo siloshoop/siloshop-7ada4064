@@ -568,7 +568,7 @@ const EditProduct = ({ platform = false }: EditProductProps) => {
                 <AccordionItem value="basic">
                   <AccordionTrigger>معلومات أساسية</AccordionTrigger>
                   <AccordionContent className="space-y-4">
-                    <ListingFieldsEditor value={listing} onChange={setListing} currency={formData.currency} sections={sectionOptions} />
+                    <ListingFieldsEditor value={listing} onChange={setListing} currency={formData.currency} sections={sectionOptions} showSection={platform} />
                     <div className="space-y-2">
                       <Label htmlFor="name">اسم المنتج *</Label>
                       <Input

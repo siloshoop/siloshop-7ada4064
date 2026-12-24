@@ -426,16 +426,11 @@ const AddProduct = ({ platform = false }: AddProductProps) => {
           </CardHeader>
           <CardContent className="min-w-0 p-4 pt-0 sm:p-6 sm:pt-0">
             <form onSubmit={handleSubmit} className="space-y-6">
-              {addingBlocked && (
-                <div role="status" className="rounded-lg border border-border bg-muted p-3 text-sm text-foreground">
-                  إضافة المنتجات الجديدة متوقفة حالياً من إدارة المنصة. منتجاتك الحالية تبقى ظاهرة ويمكنك تعديلها.
-                </div>
-              )}
               <Accordion type="multiple" defaultValue={["basic"]} className="w-full">
                 <AccordionItem value="basic">
                   <AccordionTrigger>معلومات أساسية</AccordionTrigger>
                   <AccordionContent className="space-y-4">
-                    <ListingFieldsEditor value={listing} onChange={setListing} currency={formData.currency} sections={sectionOptions} />
+                    <ListingFieldsEditor value={listing} onChange={setListing} currency={formData.currency} sections={sectionOptions} showSection={platform} />
                     <div className="space-y-2">
                       <Label htmlFor="name">اسم المنتج *</Label>
                       <Input

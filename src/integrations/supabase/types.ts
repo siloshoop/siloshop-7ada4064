@@ -4771,6 +4771,9 @@ export type Database = {
         Row: {
           apply_changes: boolean
           failure_alert_threshold: number
+          fx_auto_enabled: boolean
+          fx_auto_last_attempt_at: string | null
+          fx_auto_last_result: string | null
           fx_max_age_days: number
           id: number
           last_tick_at: string | null
@@ -4787,6 +4790,9 @@ export type Database = {
         Insert: {
           apply_changes?: boolean
           failure_alert_threshold?: number
+          fx_auto_enabled?: boolean
+          fx_auto_last_attempt_at?: string | null
+          fx_auto_last_result?: string | null
           fx_max_age_days?: number
           id?: number
           last_tick_at?: string | null
@@ -4802,6 +4808,9 @@ export type Database = {
         Update: {
           apply_changes?: boolean
           failure_alert_threshold?: number
+          fx_auto_enabled?: boolean
+          fx_auto_last_attempt_at?: string | null
+          fx_auto_last_result?: string | null
           fx_max_age_days?: number
           id?: number
           last_tick_at?: string | null
@@ -6754,8 +6763,16 @@ export type Database = {
         }
         Returns: Json
       }
+      supplier_monitor_fx_auto_result: {
+        Args: { _result: string }
+        Returns: undefined
+      }
       supplier_monitor_kick_worker: {
         Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      supplier_monitor_kick_worker_action: {
+        Args: { _action: string }
         Returns: undefined
       }
       supplier_monitor_link_product: {
@@ -6888,6 +6905,10 @@ export type Database = {
       supplier_monitor_set_cost_source: {
         Args: { _basis: string; _link_id?: string; _product_id: string }
         Returns: Json
+      }
+      supplier_monitor_set_fx_auto: {
+        Args: { _enabled: boolean }
+        Returns: undefined
       }
       supplier_monitor_set_fx_rate: {
         Args: {

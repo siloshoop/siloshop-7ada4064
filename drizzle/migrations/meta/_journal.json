@@ -673,6 +673,13 @@
       "when": 1798113808101,
       "tag": "0095_supplier_url_linking",
       "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1798115462630,
+      "tag": "0096_supplier_monitor_completion",
+      "breakpoints": true
     }
   ]
 }

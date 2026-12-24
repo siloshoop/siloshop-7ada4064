@@ -12,6 +12,7 @@ export const METHOD_LABELS: Record<string, string> = {
   official_feed: "ملف منتجات رسمي",
   authorized_third_party: "طرف ثالث مصرّح",
   supplier_data: "بيانات يرسلها المورد",
+  public_page: "صفحة المنتج العامة (بإذن الموقع)",
 };
 
 export const EVENT_LABELS: Record<string, string> = {
@@ -98,6 +99,7 @@ const ERRORS: Record<string, string> = {
   INVALID_INFO: "أدخل اسم المنتج لدى المورد أو أحد الحقول على الأقل.",
   COST_LINK_NOT_IN_PRODUCT: "الرابط المختار لا يتبع هذا المنتج.",
   PAGE_READ_NEEDS_HOSTS: "حدّد نطاقات موقع المورد أولاً قبل السماح بقراءة صفحاته.",
+  suppliers_public_page_uses_page_reader: "طريقة «صفحة المنتج العامة» تعمل فقط مع قارئ صفحة المنتج.",
   suppliers_page_adapter_needs_permission: "قارئ صفحة المنتج يحتاج تفعيل «قراءة صفحة المنتج» لهذا المورد أولاً.",
   cost_source_not_chosen: "لهذا المنتج أكثر من رابط مورد مسعَّر. اختر «مصدر التكلفة» ليُحسب السعر.",
   cost_link_unavailable: "رابط المورد المختار كمصدر للتكلفة غير متاح أو بلا سعر مؤكَّد.",

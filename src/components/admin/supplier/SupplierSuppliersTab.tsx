@@ -42,7 +42,7 @@ const SupplierSuppliersTab = () => {
     mutationFn: async (f: typeof EMPTY) => {
       const { error } = await supabase.rpc("supplier_monitor_save_supplier", {
         _id: f.id || null, _code: f.code, _name: f.name, _website: f.website, _method: f.method,
-        _adapter: f.method === "manual" || f.adapter === "none" ? null : f.adapter, _status: f.status,
+        _adapter: f.method === "public_page" ? "page_data" : f.method === "manual" || f.adapter === "none" ? null : f.adapter, _status: f.status,
         _hosts: f.hosts.split(/[\s,،]+/).map((h) => h.trim().toLowerCase()).filter(Boolean),
         _currency: f.currency, _min_interval: Number(f.interval) || 15,
         _ship_amount: f.shipAmount.trim() === "" ? null : Number(f.shipAmount),

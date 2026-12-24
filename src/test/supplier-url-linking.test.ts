@@ -309,13 +309,18 @@ describe("URL-based supplier linking (isolated PostgreSQL)", () => {
     // background run: off = nothing; on = one job with the product address; a blocked read changes nothing
     expect((await sys<{ r: Record<string, unknown> }>(`SELECT supplier_monitor_tick() AS r`)).r).toMatchObject({ ran: false });
     await settings(true, false);
+    // a page that does not publish the lira price is only watched once the owner typed that price
+    expect((await sys<{ r: Record<string, unknown> }>(`SELECT supplier_monitor_tick() AS r`)).r).toMatchObject({ ran: true, queued: 0 });
+    await check(a, 800);
+    await asSystem();
+    await db.exec(`UPDATE supplier_product_links SET next_check_at = now() - interval '1 minute' WHERE id='${a}'`);
     expect((await sys<{ r: Record<string, unknown> }>(`SELECT supplier_monitor_tick() AS r`)).r).toMatchObject({ ran: true, queued: 1 });
     const jobs = (await sys<{ r: Record<string, any>[] }>(`SELECT supplier_monitor_claim_jobs(10) AS r`)).r;
     expect(jobs).toHaveLength(1);
     expect(jobs[0]).toMatchObject({ link_id: a, adapter: "page_data", supplier_url: MS_URL, page_read: true });
     const failed = (await sys<{ r: Record<string, any> }>(`SELECT supplier_monitor_finish_page_job(${jobs[0].job_id}, NULL, 'access_denied', 120) AS r`)).r;
     expect(failed).toMatchObject({ ok: false, error: "access_denied", failures: 1 });
-    expect(await linkRow(a)).toMatchObject({ supplier_available: null, consecutive_failures: 1 });
+    expect(await linkRow(a)).toMatchObject({ supplier_available: true, consecutive_failures: 1 });
     expect((await sys<{ r: Record<string, any> }>(`SELECT supplier_monitor_finish_page_job(${jobs[0].job_id}, NULL, 'access_denied', 120) AS r`)).r).toMatchObject({ error: "job_not_running" });
 
     // the owner withdraws permission: the supplier is manual again

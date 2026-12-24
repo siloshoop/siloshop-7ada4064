@@ -144,27 +144,39 @@ Deno.serve(async (req) => {
   }
 
   if (action === "fx_tcmb") {
+    // what the central bank really answered is kept, so the rates screen never shows a guess
+    const note = async (result: string) => {
+      const { error } = await admin.rpc("supplier_monitor_fx_auto_result", { _result: result });
+      if (error) console.error("saving rate request result failed", error);
+    };
     let xml: string;
     try {
       const res = await fetch("https://www.tcmb.gov.tr/kurlar/today.xml", { signal: AbortSignal.timeout(15_000) });
       if (!res.ok) {
         await res.body?.cancel().catch(() => {});
+        await note(`source_unavailable:${res.status}`);
         return json({ error: "source_unavailable", status: res.status }, 502);
       }
       xml = await res.text();
     } catch {
+      await note("source_unavailable");
       return json({ error: "source_unavailable" }, 502);
     }
     const parsed = parseTcmbUsdTry(xml);
-    if (!parsed) return json({ error: "source_unreadable" }, 502);
+    if (!parsed) {
+      await note("source_unreadable");
+      return json({ error: "source_unreadable" }, 502);
+    }
     const { data, error } = await admin.rpc("supplier_monitor_add_fx_rate", {
       _base: "USD", _quote: "TRY", _rate: parsed.rate, _source: "tcmb",
       _note: `TCMB ForexSelling ${parsed.date}`, _confirm: false, _as_of: new Date().toISOString(),
     });
     if (error) {
       console.error("saving central bank rate failed", error);
+      await note(error.message.includes("RATE_CHANGE_TOO_LARGE") ? "rate_change_too_large" : "save_failed");
       return json({ error: error.message.includes("RATE_CHANGE_TOO_LARGE") ? "rate_change_too_large" : "save_failed" }, 409);
     }
+    await note(`ok:${parsed.rate}:${parsed.date}`);
     return json({ ok: true, rate: parsed.rate, date: parsed.date, result: data });
   }
 

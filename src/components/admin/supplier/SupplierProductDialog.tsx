@@ -40,6 +40,7 @@ interface Detail {
 }
 const REVIEW: Record<string, string> = {
   manual_check_due: "حان موعد الفحص اليدوي", repeated_failures: "فشل الفحص عدة مرات", option_not_reported: "المورد لم يذكر أحد الخيارات المطابَقة",
+  option_back_unconfirmed: "المنتج عاد متوفراً لكن الصفحة لا تذكر المقاسات: أكّد يدوياً أي المقاسات عادت",
 };
 const variantName = (v: VariantRow) => Object.values(v.attributes ?? {}).join(" / ") || "خيار";
 const short = (o: Record<string, unknown> | null) =>

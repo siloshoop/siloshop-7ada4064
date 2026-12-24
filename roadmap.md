@@ -9,7 +9,9 @@
 - [ ] Owner decisions: publish, save the first rates and links, switch on monitoring; optional third-party SYP rate service needs approval.
 - [ ] Not tested: saving a real link from the owner page (nothing was saved on purpose), a supplier page that publishes sizes (none of the three does in readable form from here), TRY prices from Moda Selvim (served in EUR to the server).
 - [ ] Owner: publish the website (page is not on the live site until then), save exchange rates, link products and enter first checks, then decide when to switch on background monitoring and "apply changes".
-- [ ] Not tested: automatic reader against a real supplier data file (no supplier provides one yet), the central-bank rate button with a real save, a scheduled run over time, Android app (needs a new build to show the page).
+- [x] Isolated local staging schedule ran at 13:49, 14:04, 14:19 and 14:34 UTC on 24 Dec. Real pg_cron invoked the copied worker through pg_net; TCMB USD/TRY saved in staging, USD/SYP stayed 145. Fixed staging runs disabled/restored a matched size and updated prices; seller/order/payment/Sham Cash fingerprints and publication fields unchanged. Local schedule paused after completion.
+- [ ] Production activation blocked: unchanged code skipped checks at 14:04 because completion timestamps fall after the next tick. The timing correction passed consecutive staging runs but is NOT applied to production; requires explicit owner approval. Local staging uses simplified dependent tables and a local gateway, not a hosted Cloud staging deployment; hosted invocation and full-schema compatibility remain unverified.
+- [ ] Not tested: automatic reader against a real supplier data file (no supplier provides one yet), the owner-page central-bank rate button with a real save, Android app (needs a new build to show the page).
 
 ## Sham Cash manual payment verification (platform products only)
 - [x] Inspected existing payment flow: create_order already assigns Sham Cash only to platform orders; added additive attempts/history tables, owner review, private receipts, order-change handling. Seller/COD/shipping flows untouched; future API functions kept.

@@ -1,5 +1,12 @@
 # Production readiness audit
 
+## Smart Supplier Monitor (SiloShop-owned products only)
+- [x] 24 Dec: built as new owner-only records and one owner page (/admin/supplier-monitor): suppliers, product links, option matching, three independent manual/automatic pricing switches, exchange rates (new SYP only), permanent history with undo, background queue and health figures. Everything off (master off, safe mode on, no schedule).
+- [x] Trendyol, Moda Selvim and Hepsiburada added as manual-monitoring suppliers (no authorized automatic source); automatic reader exists for suppliers that provide an authorized product data file.
+- [x] 14 isolated database tests on five SiloShop test products + 4 reader tests; one self-cancelling live trial on five real SiloShop products (nothing saved); owner page opened read-only as owner; product window checked with sample data.
+- [ ] Owner: publish the website (page is not on the live site until then), save exchange rates, link products and enter first checks, then decide when to switch on background monitoring and "apply changes".
+- [ ] Not tested: automatic reader against a real supplier data file (no supplier provides one yet), the central-bank rate button with a real save, a scheduled run over time, Android app (needs a new build to show the page).
+
 ## Sham Cash manual payment verification (platform products only)
 - [x] Inspected existing payment flow: create_order already assigns Sham Cash only to platform orders; added additive attempts/history tables, owner review, private receipts, order-change handling. Seller/COD/shipping flows untouched; future API functions kept.
 - [x] Customer payment page (original QR, holder name, fixed SYP amount, order number, receipt + reference) and owner review screen (approve only with exact received amount, reject with reason, amount mismatch, review, history).

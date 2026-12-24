@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -83,6 +83,9 @@ const SupplierProductsTab = () => {
     mutationFn: () => callSupplierWorker<Preview>({ action: "preview_url", supplier_id: supplierId, url: url.trim() }),
     onError: (e) => toast({ title: "تعذّرت قراءة الرابط", description: supplierErrorMessage(e), variant: "destructive" }),
   });
+  // the supplier list can arrive after the address was pasted
+  const detectedId = urlSupplier?.id;
+  useEffect(() => { if (detectedId && !supplierId) setSupplierId(detectedId); }, [detectedId, supplierId]);
   const resetAdd = () => { setAdding(false); setPicked(null); setUrl(""); setFeedUrl(""); setLabel(""); setProductQuery(""); setSupplierId(""); preview.reset(); };
   const products = useQuery({
     queryKey: ["supplier-monitor", "product-search", productQuery],

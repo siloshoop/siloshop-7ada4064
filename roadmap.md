@@ -434,3 +434,4 @@
 - [x] 25 Dec: owner removed «حالة المنتج» and «موقع المنتج» from both the seller form and the owner's platform product form; saved products keep their stored condition and governorate.
 - [x] 25 Dec: owner removed «اسم المنتج بالإنجليزية» from the seller and platform add/edit product forms; saved products keep their stored English name.
 - [x] 25 Dec: owner removed «وصف مختصر» from the seller and platform add/edit product forms; saved products keep their stored short description.
+- [x] 25 Dec: owner moved «الطول (سم)» and «العرض (سم)» out of the basic info block into the «الألوان والمقاس أو العمر» section on both the add and edit product forms; saved values and validation are unchanged.

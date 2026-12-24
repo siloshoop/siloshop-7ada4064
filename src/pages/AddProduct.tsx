@@ -468,37 +468,6 @@ const AddProduct = ({ platform = false }: AddProductProps) => {
                       </p>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="length_cm">الطول (سم)</Label>
-                        <Input
-                          id="length_cm"
-                          type="number"
-                          inputMode="decimal"
-                          step="0.1"
-                          min={0}
-                          dir="ltr"
-                          value={formData.length_cm}
-                          onChange={(e) => setFormData({ ...formData, length_cm: e.target.value })}
-                          placeholder="مثال: 220"
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="width_cm">العرض (سم)</Label>
-                        <Input
-                          id="width_cm"
-                          type="number"
-                          inputMode="decimal"
-                          step="0.1"
-                          min={0}
-                          dir="ltr"
-                          value={formData.width_cm}
-                          onChange={(e) => setFormData({ ...formData, width_cm: e.target.value })}
-                          placeholder="مثال: 160"
-                        />
-                      </div>
-                    </div>
-
                     {/* Category Selection - Amazon Style */}
                     <div className="space-y-4 p-4 bg-muted/30 rounded-lg border">
                       <h3 className="font-semibold text-lg flex items-center gap-2">
@@ -826,6 +795,36 @@ const AddProduct = ({ platform = false }: AddProductProps) => {
                   <AccordionTrigger>الألوان والمقاس أو العمر (اختياري)</AccordionTrigger>
                   <AccordionContent className="space-y-4">
                     <ProductColorsSizesEditor value={csz} onChange={setCsz} />
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="length_cm">الطول (سم)</Label>
+                        <Input
+                          id="length_cm"
+                          type="number"
+                          inputMode="decimal"
+                          step="0.1"
+                          min={0}
+                          dir="ltr"
+                          value={formData.length_cm}
+                          onChange={(e) => setFormData({ ...formData, length_cm: e.target.value })}
+                          placeholder="مثال: 220"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="width_cm">العرض (سم)</Label>
+                        <Input
+                          id="width_cm"
+                          type="number"
+                          inputMode="decimal"
+                          step="0.1"
+                          min={0}
+                          dir="ltr"
+                          value={formData.width_cm}
+                          onChange={(e) => setFormData({ ...formData, width_cm: e.target.value })}
+                          placeholder="مثال: 160"
+                        />
+                      </div>
+                    </div>
                     <ColorLinksEditor platform={platform} value={colorLinks} onChange={setColorLinks} />
                   </AccordionContent>
                 </AccordionItem>

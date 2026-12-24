@@ -7,8 +7,8 @@ import { Blob as NodeBlob } from "node:buffer";
 
 // Rules of the Smart Supplier Monitor, run against an isolated PostgreSQL with
 // five SiloShop-owned test products and one independent seller product.
-const found = readdirSync("drizzle/migrations").find((f) => /^\d+_supplier_monitor/.test(f));
-const MIGRATION = process.env.MIG_SUPPLIER || (found ? `drizzle/migrations/${found}` : "scripts/tmp_0094.sql");
+// every supplier-monitor migration, in order, so these rules are always checked against the newest functions
+const MIGRATIONS = readdirSync("drizzle/migrations").filter((f) => /^\d+_supplier_/.test(f)).sort().map((f) => `drizzle/migrations/${f}`);
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const OWNER = 1, SELLER = 2, MODERATOR = 3;
 const P = [11, 12, 13, 14, 15]; // SiloShop-owned
@@ -74,7 +74,7 @@ describe("Smart Supplier Monitor (isolated PostgreSQL)", () => {
         SELECT EXISTS (SELECT 1 FROM user_roles WHERE user_id=_u AND (role=_r OR (role='super_admin' AND _r IN ('admin','moderator')))) $$;
       GRANT USAGE ON SCHEMA public, auth TO authenticated, anon;
     `);
-    await db.exec(readFileSync(MIGRATION, "utf8"));
+    for (const file of MIGRATIONS) await db.exec(readFileSync(file, "utf8"));
     trendyol = (await one<{ id: string }>(`SELECT id FROM suppliers WHERE code='trendyol'`)).id;
   }, 120_000);
   afterAll(async () => { await db.close(); });

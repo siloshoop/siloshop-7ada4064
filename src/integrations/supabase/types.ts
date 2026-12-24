@@ -4824,18 +4824,25 @@ export type Database = {
           feed_url: string | null
           id: string
           label: string | null
+          last_check_source: string | null
           last_checked_at: string | null
           last_error: string | null
+          last_read_at: string | null
+          last_read_result: string | null
           last_success_at: string | null
           monitoring_status: string
           needs_review: boolean
           next_check_at: string | null
+          price_confirmed_at: string | null
           priority: number
           product_id: string
           review_reason: string | null
           supplier_available: boolean | null
           supplier_currency: string | null
           supplier_id: string
+          supplier_info: Json | null
+          supplier_info_at: string | null
+          supplier_info_source: string | null
           supplier_price: number | null
           supplier_url: string
         }
@@ -4847,18 +4854,25 @@ export type Database = {
           feed_url?: string | null
           id?: string
           label?: string | null
+          last_check_source?: string | null
           last_checked_at?: string | null
           last_error?: string | null
+          last_read_at?: string | null
+          last_read_result?: string | null
           last_success_at?: string | null
           monitoring_status?: string
           needs_review?: boolean
           next_check_at?: string | null
+          price_confirmed_at?: string | null
           priority?: number
           product_id: string
           review_reason?: string | null
           supplier_available?: boolean | null
           supplier_currency?: string | null
           supplier_id: string
+          supplier_info?: Json | null
+          supplier_info_at?: string | null
+          supplier_info_source?: string | null
           supplier_price?: number | null
           supplier_url: string
         }
@@ -4869,18 +4883,25 @@ export type Database = {
           feed_url?: string | null
           id?: string
           label?: string | null
+          last_check_source?: string | null
           last_checked_at?: string | null
           last_error?: string | null
+          last_read_at?: string | null
+          last_read_result?: string | null
           last_success_at?: string | null
           monitoring_status?: string
           needs_review?: boolean
           next_check_at?: string | null
+          price_confirmed_at?: string | null
           priority?: number
           product_id?: string
           review_reason?: string | null
           supplier_available?: boolean | null
           supplier_currency?: string | null
           supplier_id?: string
+          supplier_info?: Json | null
+          supplier_info_at?: string | null
+          supplier_info_source?: string | null
           supplier_price?: number | null
           supplier_url?: string
         }
@@ -4904,6 +4925,8 @@ export type Database = {
       supplier_product_pricing: {
         Row: {
           below_target: boolean
+          cost_basis: string
+          cost_link_id: string | null
           fx_protection_percent: number
           internal_shipping_cost: number
           internal_shipping_currency: string
@@ -4923,6 +4946,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           below_target?: boolean
+          cost_basis?: string
+          cost_link_id?: string | null
           fx_protection_percent?: number
           internal_shipping_cost?: number
           internal_shipping_currency?: string
@@ -4941,6 +4966,8 @@ export type Database = {
         }
         Update: {
           below_target?: boolean
+          cost_basis?: string
+          cost_link_id?: string | null
           fx_protection_percent?: number
           internal_shipping_cost?: number
           internal_shipping_currency?: string
@@ -4958,6 +4985,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "supplier_product_pricing_cost_link_id_fkey"
+            columns: ["cost_link_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_product_links"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "supplier_product_pricing_product_id_fkey"
             columns: ["product_id"]
@@ -5028,6 +5062,8 @@ export type Database = {
           min_interval_minutes: number
           name: string
           notes: string | null
+          page_read_basis: string | null
+          page_read_enabled: boolean
           shipping_rule_amount: number | null
           shipping_rule_currency: string | null
           status: string
@@ -5046,6 +5082,8 @@ export type Database = {
           min_interval_minutes?: number
           name: string
           notes?: string | null
+          page_read_basis?: string | null
+          page_read_enabled?: boolean
           shipping_rule_amount?: number | null
           shipping_rule_currency?: string | null
           status?: string
@@ -5063,6 +5101,8 @@ export type Database = {
           min_interval_minutes?: number
           name?: string
           notes?: string | null
+          page_read_basis?: string | null
+          page_read_enabled?: boolean
           shipping_rule_amount?: number | null
           shipping_rule_currency?: string | null
           status?: string
@@ -6653,6 +6693,7 @@ export type Database = {
         }
         Returns: string
       }
+      supplier_clean_info: { Args: { _i: Json }; Returns: Json }
       supplier_fx_lookup: {
         Args: { _from: string; _to: string }
         Returns: {
@@ -6660,6 +6701,15 @@ export type Database = {
           problem: string
           rate: number
         }[]
+      }
+      supplier_link_automatic: {
+        Args: {
+          _adapter: string
+          _feed_url: string
+          _method: string
+          _page_read: boolean
+        }
+        Returns: boolean
       }
       supplier_monitor_add_fx_rate: {
         Args: {
@@ -6692,6 +6742,15 @@ export type Database = {
           _error: string
           _job_id: number
           _obs: Json
+        }
+        Returns: Json
+      }
+      supplier_monitor_finish_page_job: {
+        Args: {
+          _duration_ms: number
+          _info: Json
+          _job_id: number
+          _problem: string
         }
         Returns: Json
       }
@@ -6743,6 +6802,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      supplier_monitor_page_target: {
+        Args: { _link_id: string }
+        Returns: Json
+      }
       supplier_monitor_product_detail: {
         Args: { _product_id: string }
         Returns: Json
@@ -6760,6 +6823,15 @@ export type Database = {
         }
         Returns: Json
       }
+      supplier_monitor_record_page_read: {
+        Args: {
+          _info: Json
+          _link_id: string
+          _origin: string
+          _problem: string
+        }
+        Returns: Json
+      }
       supplier_monitor_remove_link: {
         Args: { _link_id: string }
         Returns: undefined
@@ -6773,6 +6845,10 @@ export type Database = {
         Returns: string
       }
       supplier_monitor_rollback: { Args: { _event_id: number }; Returns: Json }
+      supplier_monitor_save_link_info: {
+        Args: { _info: Json; _link_id: string }
+        Returns: Json
+      }
       supplier_monitor_save_pricing: {
         Args: {
           _fx_protection_percent: number
@@ -6809,6 +6885,10 @@ export type Database = {
         Returns: string
       }
       supplier_monitor_search_products: { Args: { _q: string }; Returns: Json }
+      supplier_monitor_set_cost_source: {
+        Args: { _basis: string; _link_id?: string; _product_id: string }
+        Returns: Json
+      }
       supplier_monitor_set_fx_rate: {
         Args: {
           _base: string
@@ -6828,6 +6908,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      supplier_monitor_set_page_read: {
+        Args: { _basis?: string; _enabled: boolean; _supplier_id: string }
+        Returns: undefined
+      }
       supplier_monitor_set_variant_map: {
         Args: { _link_id: string; _map: Json }
         Returns: number
@@ -6837,6 +6921,16 @@ export type Database = {
         Returns: string
       }
       supplier_monitor_tick: { Args: Record<PropertyKey, never>; Returns: Json }
+      supplier_monitor_update_link: {
+        Args: {
+          _feed_url?: string
+          _label?: string
+          _link_id: string
+          _supplier_id?: string
+          _url?: string
+        }
+        Returns: Json
+      }
       supplier_monitor_update_settings: {
         Args: {
           _apply: boolean

@@ -666,6 +666,13 @@
       "when": 1798106840298,
       "tag": "0094_supplier_monitor",
       "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1798113808101,
+      "tag": "0095_supplier_url_linking",
+      "breakpoints": true
     }
   ]
 }

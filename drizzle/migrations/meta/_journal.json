@@ -645,6 +645,13 @@
       "when": 1798101177151,
       "tag": "0091_returns_staff_decides_rejections_closed_final",
       "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1798101427121,
+      "tag": "0092_store_assets_drop_name_based_public_read",
+      "breakpoints": true
     }
   ]
 }

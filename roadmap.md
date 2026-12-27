@@ -438,3 +438,8 @@
 - [x] 25 Dec: owner removed the «SEO (اختياري)» section (الرابط المختصر, عنوان SEO, وصف SEO, كلمات مفتاحية) from both the add and edit product forms; saved products keep their stored SEO values and new products get the auto-derived link.
 - [x] 25 Dec: owner removed the «الخيارات والمتغيرات» note from the add product form; the edit product form keeps it as the place where sellers add colors and sizes.
 - [x] 25 Dec: seller add/edit product forms offer the Syrian pound only; platform product forms keep both currencies; the 221 saved USD products keep their currency and prices (owner's decision, no conversion).
+
+## Existing category hierarchy expansion (24 Dec)
+- [x] Audited the 22 existing categories and 446 subcategories; provided the pre-implementation report with exact parent paths for 887 additions.
+- [ ] Import additions only, preserving original records and settings; verify every parent and duplicate check.
+- [ ] Check complete catalog loading in existing seller/platform forms, buyer browsing and filters; run hierarchy/pagination tests and preview checks.

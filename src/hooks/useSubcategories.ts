@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { readSubcategoryCatalog } from "@/lib/subcategoryCatalog";
 
 export interface Subcategory {
   id: string;
@@ -13,11 +13,9 @@ export const useSubcategories = (enabled = true) => {
     queryKey: ["public-navigation", "subcategories"],
     enabled,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("subcategories")
-        .select("id, category_id, name_ar, icon")
-        .eq("is_active", true)
-        .order("sort_order");
+      const { data, error } = await readSubcategoryCatalog({
+        columns: "id, category_id, name_ar, icon",
+      });
       if (error) throw error;
       return data as Subcategory[];
     },

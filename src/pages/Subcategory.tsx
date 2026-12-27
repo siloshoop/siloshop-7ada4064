@@ -1,3 +1,4 @@
+import { readSubcategoryCatalog } from "@/lib/subcategoryCatalog";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { visibleSection } from "@/lib/storefrontFeatures";
 import { descendantSubcategoryIds } from "@/lib/categoryTree";
@@ -202,10 +203,9 @@ const Subcategory = () => {
     
     if (isUUID) {
       // Include products filed under child (level-3) subcategories of this group
-      const { data: childSubs } = await supabase
-        .from("subcategories")
-        .select("id, name_ar, parent_subcategory_id")
-        .eq("category_id", categoryId);
+      const { data: childSubs } = await readSubcategoryCatalog({
+        columns: "id, name_ar, parent_subcategory_id", categoryId, activeOnly: false,
+      });
       const ids = descendantSubcategoryIds(childSubs ?? [], [subcategoryId]);
       productsQuery = productsQuery.in("subcategory_id", ids);
     } else {

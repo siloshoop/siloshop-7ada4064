@@ -1,3 +1,4 @@
+import { readSubcategoryCatalog } from "@/lib/subcategoryCatalog";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { visibleSection } from "@/lib/storefrontFeatures";
 import { useState, useEffect, useCallback, useRef, Fragment } from "react";
@@ -253,7 +254,7 @@ const SearchPage = () => {
         staleTime: 5 * 60_000,
         queryFn: () => Promise.all([
         supabase.from("categories").select("id, name_ar").eq("is_active", true).order("name_ar"),
-        supabase.from("subcategories").select("id, name_ar, category_id, parent_subcategory_id").eq("is_active", true).order("name_ar"),
+        readSubcategoryCatalog({ columns: "id, name_ar, category_id, parent_subcategory_id", orderBy: "name_ar" }),
         supabase.rpc("search_public_stores", { _term: null, _limit: 200 }),
         supabase.from("brands").select("id, name_ar").eq("is_active", true).order("name_ar"),
         supabase.from("products").select("colors, sizes").eq("is_active", true).limit(1000),

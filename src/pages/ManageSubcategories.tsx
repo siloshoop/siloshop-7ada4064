@@ -1,3 +1,4 @@
+import { readSubcategoryCatalog } from "@/lib/subcategoryCatalog";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
@@ -108,10 +109,9 @@ const ManageSubcategories = () => {
 
         setCategories(categoriesData || []);
 
-        const { data: subcategoriesData } = await supabase
-          .from("subcategories")
-          .select("*, categories(name_ar)")
-          .order("sort_order");
+        const { data: subcategoriesData } = await readSubcategoryCatalog({
+          columns: "*, categories(name_ar)", activeOnly: false,
+        });
 
         setSubcategories(subcategoriesData || []);
       } catch (error) {

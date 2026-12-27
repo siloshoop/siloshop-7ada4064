@@ -1,3 +1,4 @@
+import { readSubcategoryCatalog } from "@/lib/subcategoryCatalog";
 import ListingFieldsEditor from "@/components/product/ListingFieldsEditor";
 import { emptyListingFields, listingColumns, listingFromProduct, listingSection, type ListingSection } from "@/lib/listingSections";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
@@ -128,7 +129,7 @@ const EditProduct = ({ platform = false }: EditProductProps) => {
         // Fetch categories and subcategories
         const [{ data: categoriesData }, { data: subcategoriesData }] = await Promise.all([
           supabase.from("categories").select("*").order("name_ar"),
-          supabase.from("subcategories").select("*").eq("is_active", true).order("sort_order")
+          readSubcategoryCatalog()
         ]);
         setCategories(categoriesData || []);
         setSubcategories(subcategoriesData || []);

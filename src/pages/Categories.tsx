@@ -1,3 +1,4 @@
+import { readSubcategoryCatalog } from "@/lib/subcategoryCatalog";
 import { Button } from "@/components/ui/button";
 import { listingSection } from "@/lib/listingSections";
 import { useEffect, useMemo, useState } from "react";
@@ -30,7 +31,7 @@ const Categories = () => {
     const load = async () => {
       const [{ data: c }, { data: s }] = await Promise.all([
         supabase.from("categories").select("id,name_ar,image_url,sort_order").eq("is_active", true).is("parent_id", null).order("sort_order"),
-        supabase.from("subcategories").select("id,category_id,parent_subcategory_id,name_ar,image_url,sort_order").eq("is_active", true).order("sort_order"),
+        readSubcategoryCatalog({ columns: "id,category_id,parent_subcategory_id,name_ar,image_url,sort_order" }),
       ]);
       setCats((c as Cat[]) || []);
       setSubs((s as Sub[]) || []);

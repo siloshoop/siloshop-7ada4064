@@ -409,3 +409,19 @@ New rows contain Arabic names and reuse the existing no-image icon presentation.
 - Check no missing parents, cross-category parents, cycles or new duplicate siblings.
 - Check a nested electronics path in seller add/edit forms, category browser and search, without saving a real product.
 - Run pagination and arbitrary-depth hierarchy tests and read the latest TypeScript check.
+
+
+## Implementation and verification results
+
+- **Applied:** 887 new rows in one database transaction: 141 first-level subcategories, 724 children and 22 deeper children. Total: **1,333 subcategories** under the same **22 category records** (21 root categories plus the existing Flowers child category).
+- Every original category and all 446 original subcategory rows retained identical full-row fingerprints. Existing IDs, names, parent relationships and visibility values were not changed.
+- All 1,333 subcategories are reachable from a root; no invalid/cross-category parent, orphan, cycle, or duplicate sibling name was introduced.
+- Orders, storefront feature flags, RLS policy definitions and Supplier Monitor settings retained identical fingerprints. Supplier Monitor stays Master OFF / Apply Changes OFF, with no scheduled job.
+- Products had an identical fingerprint immediately after the import. A later final comparison differed while the live app remained in use; the product count was still 266. This work issued **no product insert, update or delete**, and the preview checks did not save any product. Without a per-row baseline the changed field and caller cannot be established; no product was overwritten or rolled back.
+- Category list readers now fetch all pages with stable ordering and the existing caller's access rules. This avoids truncation after 1,000 rows; no form field, design, approval workflow, permission or product-saving logic was changed.
+- **Preview exercised:** seller add and edit forms loaded all 1,333 rows; both selected `كمبيوترات وتابلت › قطع كمبيوتر › معالجات` without saving. Buyer browsing drilled into that same branch and opened the subcategory page; search saved the exact subcategory ID; phone-width browsing also opened the nested branch.
+- **Tests:** 26 targeted category, hierarchy and database-guard tests passed; the existing two shipping persistence tests passed after their test-only mock was updated for paginated reads. Final full-suite result is recorded separately below once finished.
+- **Not exercised:** the owner-only platform screen and an installed Android/PWA package. Platform forms share the checked add/edit readers. No new APK was created, and nothing was published.
+- The data additions are already saved in the shared Lovable Cloud database. Publish the updated website to give website/PWA users the complete reader; release an updated bundled Android build to give installed Android users the same reader. Old single-response clients may see only the first 1,000 entries until updated.
+
+This is a broad general/specialized retail expansion, not a guarantee that every future or regulated product is permitted for sale. Existing business and approval rules remain in force. Legacy overlaps were preserved rather than deleted or reorganized.

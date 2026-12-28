@@ -441,5 +441,6 @@
 
 ## Existing category hierarchy expansion (24 Dec)
 - [x] Audited the 22 existing categories and 446 subcategories; provided the pre-implementation report with exact parent paths for 887 additions.
-- [ ] Import additions only, preserving original records and settings; verify every parent and duplicate check.
-- [ ] Check complete catalog loading in existing seller/platform forms, buyer browsing and filters; run hierarchy/pagination tests and preview checks.
+- [x] Imported 887 additions in one transaction (total 1,333); identical saved-row hashes for all 22 categories, 446 original subcategories, products, orders, feature flags, RLS policies and Supplier Monitor settings. No duplicate siblings or invalid parents.
+- [x] Category reads are paginated in the shared seller/platform forms, public navigation, owner subcategory editor, browsing and search. Preview: both seller forms and category browsing load all 1,333 rows; deep search filter saves the correct ID; mobile deep browsing works. No real product saved.
+- [ ] Run final regression checks; owner-only platform form could not be exercised with the available account (shared data-loading path tested).

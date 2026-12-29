@@ -443,4 +443,6 @@
 - [x] Audited the 22 existing categories and 446 subcategories; provided the pre-implementation report with exact parent paths for 887 additions.
 - [x] Imported 887 additions in one transaction (total 1,333); identical saved-row hashes for all 22 categories, 446 original subcategories, products, orders, feature flags, RLS policies and Supplier Monitor settings. No duplicate siblings or invalid parents.
 - [x] Category reads are paginated in the shared seller/platform forms, public navigation, owner subcategory editor, browsing and search. Preview: both seller forms and category browsing load all 1,333 rows; deep search filter saves the correct ID; mobile deep browsing works. No real product saved.
-- [ ] Run final regression checks; owner-only platform form could not be exercised with the available account (shared data-loading path tested).
+- [x] Targeted category/hierarchy/database-guard checks and full regression suite passed; latest TypeScript check is build OK. Shipping test mock now models paginated reads.
+- Verification limits: owner-only platform screen and installed Android/PWA were not exercised. Shared platform add/edit category readers use the tested paths. No publishing or APK generation was performed.
+- Live-data caveat: original products matched immediately after import, but a later whole-product-table fingerprint differed while count stayed 266; no product edit operation was performed and no live product was overwritten.

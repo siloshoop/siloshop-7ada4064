@@ -626,7 +626,7 @@ const AddProduct = ({ platform = false }: AddProductProps) => {
                             <SelectValue placeholder="اختر العملة" />
                           </SelectTrigger>
                           <SelectContent>
-                            {(platform ? CURRENCY_OPTIONS : productCurrencyOptions(formData.currency)).map((c) => (
+                            {(platform ? CURRENCY_OPTIONS : productCurrencyOptions()).map((c) => (
                               <SelectItem key={c.value} value={c.value}>
                                 {c.label}
                               </SelectItem>

@@ -17,7 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { CURRENCY_OPTIONS, currencySymbol, productCurrencyOptions } from "@/lib/currency";
+import { CURRENCY_OPTIONS, currencySymbol, needsSellerCurrencyChoice, productCurrencyOptions } from "@/lib/currency";
 import { SHIPPING_MODE_OPTIONS, resolveShippingMode, type ShippingMode } from "@/lib/shippingDisplay";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useToast } from "@/hooks/use-toast";
@@ -779,13 +779,18 @@ const EditProduct = ({ platform = false }: EditProductProps) => {
                             <SelectValue placeholder="اختر العملة" />
                           </SelectTrigger>
                           <SelectContent>
-                            {(platform ? CURRENCY_OPTIONS : productCurrencyOptions(formData.currency)).map((c) => (
+                            {(platform ? CURRENCY_OPTIONS : productCurrencyOptions()).map((c) => (
                               <SelectItem key={c.value} value={c.value}>
                                 {c.label}
                               </SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
+                        {!platform && needsSellerCurrencyChoice(formData.currency) && (
+                          <p className="text-xs text-muted-foreground" data-testid="currency-legacy-note">
+                            سعر هذا المنتج محفوظ بعملة سابقة. اختر الليرة السورية واكتب السعر بالليرة.
+                          </p>
+                        )}
                       </div>
 
                     </div>

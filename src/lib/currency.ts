@@ -18,18 +18,18 @@ export const CURRENCY_OPTIONS: { value: ProductCurrency; symbol: string; label: 
 export const MISSING_CURRENCY_LABEL = "العملة غير متاحة";
 
 /**
- * Currency choices offered in the product forms.
+ * Currency choices offered in the seller product forms: the Syrian pound only
+ * (owner's decision, 29 Dec), on the add and the edit form alike.
  *
- * New products are priced in the Syrian pound only (owner's decision, 25 Dec).
- * A product already saved in another currency keeps that currency in the list,
- * so editing it never silently rewrites a stored price.
+ * A product already saved in another currency is not converted: its stored
+ * currency stays until the seller picks the pound and enters the new price.
  */
-export const productCurrencyOptions = (
-  saved?: string | null,
-): { value: ProductCurrency; symbol: string; label: string }[] => {
-  const savedCurrency = isKnownCurrency(saved) ? normalizeCurrency(saved) : null;
-  return CURRENCY_OPTIONS.filter((c) => c.value === "SYP" || c.value === savedCurrency);
-};
+export const productCurrencyOptions = (): { value: ProductCurrency; symbol: string; label: string }[] =>
+  CURRENCY_OPTIONS.filter((c) => c.value === "SYP");
+
+/** True when a seller's saved price uses a currency the seller form no longer offers. */
+export const needsSellerCurrencyChoice = (saved?: string | null): boolean =>
+  isKnownCurrency(saved) && normalizeCurrency(saved) !== "SYP";
 
 /** Symbol for a saved currency code; a missing currency is never shown as SYP. */
 export const currencySymbol = (currency?: string | null): string =>

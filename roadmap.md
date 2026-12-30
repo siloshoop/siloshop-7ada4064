@@ -446,3 +446,8 @@
 - [x] Targeted category/hierarchy/database-guard checks and full regression suite passed; latest TypeScript check is build OK. Shipping test mock now models paginated reads.
 - Verification limits: owner-only platform screen and installed Android/PWA were not exercised. Shared platform add/edit category readers use the tested paths. No publishing or APK generation was performed.
 - Live-data caveat: original products matched immediately after import, but a later whole-product-table fingerprint differed while count stayed 266; no product edit operation was performed and no live product was overwritten.
+
+## Seller add/edit field consistency (29 Dec)
+- [x] Audited both seller forms and all product-form routes: English name, short description, condition/location, seller section and SEO are absent; dimensions are in the sizes panel; variants remain in edit only as requested.
+- [x] Seller edit dropdown offers SYP only even for saved USD products; saved prices/currency remain unchanged until explicitly changed. Platform forms retain both currencies.
+- [x] Verified add/edit as a seller on desktop and phone; 13 currency/shared-field tests passed. No product saved and no publishing performed; installed Android/PWA and owner platform screen were not exercised.

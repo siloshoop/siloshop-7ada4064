@@ -708,6 +708,20 @@
       "when": 1798909778627,
       "tag": "0100_private_hidden_product_photos_access",
       "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "7",
+      "when": 1798910427589,
+      "tag": "0101_automatic_private_product_photos",
+      "breakpoints": true
+    },
+    {
+      "idx": 102,
+      "version": "7",
+      "when": 1798910551469,
+      "tag": "0102_ad_and_showroom_photo_recheck",
+      "breakpoints": true
     }
   ]
 }

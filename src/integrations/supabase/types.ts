@@ -6318,6 +6318,14 @@ export type Database = {
       product_analytics: { Args: { _product_id: string }; Returns: Json }
       product_can_manage: { Args: { _product_id: string }; Returns: boolean }
       product_features_valid: { Args: { p: Json }; Returns: boolean }
+      product_photo_moves: {
+        Args: { _limit?: number }
+        Returns: {
+          hide: boolean
+          path: string
+        }[]
+      }
+      product_photo_path: { Args: { _url: string }; Returns: string }
       product_sold_counts: {
         Args: { _product_ids: string[] }
         Returns: {

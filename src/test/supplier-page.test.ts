@@ -96,6 +96,33 @@ describe("supplier page reader", () => {
     expect(robotsAllows("", "/urun")).toBe(true);
   });
 
+  it("matches robots.txt wildcards and end marks", () => {
+    const no = (pattern: string, path: string) => !robotsAllows(`User-agent: *\nDisallow: ${pattern} # note`, path);
+    expect(no("/*.pdf$", "/a/b.pdf")).toBe(true);
+    expect(no("/*.pdf$", "/a/b.pdf?x=1")).toBe(false);
+    expect(no("/p$", "/p")).toBe(true);
+    expect(no("/p$", "/p/1")).toBe(false);
+    expect(no("/ab*ba$", "/aba")).toBe(false); // the two parts may not share a letter
+    expect(no("/a.c", "/abc")).toBe(false); // a dot is a dot
+    expect(no("/*", "/any")).toBe(true);
+    expect(no("/x*", "/")).toBe(false);
+  });
+
+  it("cannot be stalled by supplier text built to be slow to read", () => {
+    const started = performance.now();
+    const stars = "*a".repeat(200_000);
+    expect(robotsAllows(`User-agent: *\nDisallow: /${stars}!`, "/" + "a".repeat(2000))).toBe(true);
+    expect(robotsAllows(`User-agent: *\nDisallow: /${"*a".repeat(900)}*!`, "/" + "a".repeat(2000))).toBe(true);
+    expect(robotsAllows("#".repeat(400_000) + "\u2028x", "/urun")).toBe(true);
+    expect(robotsAllows("User-agent: *\nAllow: /", "/" + "a".repeat(5000))).toBe(false);
+    for (const piece of ["<script ", "<script type=", "<meta ", "<script type='application/ld+json'>"]) {
+      expect(extractProduct(piece.repeat(100_000), URL_MS).ok).toBe(false);
+    }
+    const r = extractProduct(ld({ "@type": "Product", name: "<".repeat(300_000), description: "a < b" }), URL_MS);
+    expect(r.ok && r.info.description).toBe("a < b");
+    expect(performance.now() - started).toBeLessThan(3000);
+  }, 20_000);
+
   it("makes one identified request, stays on the supplier's own site and never works around a block", async () => {
     const seen: { url: string; ua: string | null; cookie: string | null }[] = [];
     const site = (pages: Record<string, () => Response>) => async (url: string, init: RequestInit) => {

@@ -27,11 +27,25 @@ export const READER_ROBOTS_TOKEN = "siloshopsuppliermonitor";
 
 // ---------- robots.txt ----------
 interface RobotsRule { allow: boolean; pattern: string }
-const ruleRegex = (pattern: string) => {
+// Everything below reads text the supplier controls, so it is scanned in one forward pass and never
+// turned into a regular expression or matched with one that can backtrack.
+/** Longest address checked against the rules; a longer one is treated as not allowed. */
+const MAX_RULE_PATH = 2048;
+/** robots.txt pattern match: "*" is any text, a final "$" means the address must end there. */
+const ruleMatches = (pattern: string, path: string): boolean => {
   const anchored = pattern.endsWith("$");
-  const body = (anchored ? pattern.slice(0, -1) : pattern)
-    .split("*").map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".*");
-  return new RegExp(`^${body}${anchored ? "$" : ""}`);
+  const parts = (anchored ? pattern.slice(0, -1) : pattern).split("*");
+  if (!path.startsWith(parts[0])) return false;
+  let at = parts[0].length;
+  if (parts.length === 1) return !anchored || at === path.length;
+  const last = parts.length - 1;
+  for (let i = 1; i < (anchored ? last : parts.length); i++) {
+    if (parts[i] === "") continue;
+    const found = path.indexOf(parts[i], at);
+    if (found < 0) return false;
+    at = found + parts[i].length;
+  }
+  return !anchored || (path.length - parts[last].length >= at && path.endsWith(parts[last]));
 };
 
 /** Rules that apply to this reader: its own group when the site names it, otherwise the "*" group. */
@@ -40,11 +54,12 @@ export const robotsRulesFor = (text: string, token = READER_ROBOTS_TOKEN): Robot
   let current: { agents: string[]; rules: RobotsRule[] } | null = null;
   let lastWasAgent = false;
   for (const raw of text.split(/\r?\n/)) {
-    const line = raw.replace(/#.*$/, "").trim();
-    const m = /^([A-Za-z-]+)\s*:\s*(.*)$/.exec(line);
-    if (!m) continue;
-    const field = m[1].toLowerCase();
-    const value = m[2].trim();
+    const comment = raw.indexOf("#");
+    const line = comment < 0 ? raw : raw.slice(0, comment);
+    const colon = line.indexOf(":");
+    if (colon < 0) continue;
+    const field = line.slice(0, colon).trim().toLowerCase();
+    const value = line.slice(colon + 1).trim();
     if (field === "user-agent") {
       if (!current || !lastWasAgent) { current = { agents: [], rules: [] }; groups.push(current); }
       current.agents.push(value.toLowerCase());
@@ -63,9 +78,10 @@ export const robotsRulesFor = (text: string, token = READER_ROBOTS_TOKEN): Robot
 
 /** Longest matching rule wins; on a tie "Allow" wins; no matching rule means allowed. */
 export const robotsAllows = (text: string, pathAndQuery: string, token = READER_ROBOTS_TOKEN): boolean => {
+  if (pathAndQuery.length > MAX_RULE_PATH) return false;
   let best: RobotsRule | null = null;
   for (const rule of robotsRulesFor(text, token)) {
-    if (!ruleRegex(rule.pattern).test(pathAndQuery)) continue;
+    if (!ruleMatches(rule.pattern, pathAndQuery)) continue;
     if (!best || rule.pattern.length > best.pattern.length || (rule.pattern.length === best.pattern.length && rule.allow)) best = rule;
   }
   return best ? best.allow : true;
@@ -87,9 +103,30 @@ export const pageProblem = (status: number, contentType: string | null): string 
 const CHALLENGE = /captcha|cf-chl-|challenge-platform|are you a robot|robot olmad|güvenlik|access denied|unusual traffic/i;
 const looksLikeChallenge = (html: string) => html.length < 60_000 && CHALLENGE.test(html);
 
+/** Replaces every <tag> with a space; text after an unclosed "<" is kept. */
+const stripTags = (s: string): string => {
+  let out = "";
+  let at = 0;
+  for (;;) {
+    const open = s.indexOf("<", at);
+    const close = open < 0 ? -1 : s.indexOf(">", open);
+    if (close < 0) return out + s.slice(at);
+    out += `${s.slice(at, open)} `;
+    at = close + 1;
+  }
+};
+/** Opening tags found by `start` (a global pattern such as /<meta\b/gi), with the position after each. */
+const openingTags = function* (html: string, start: RegExp): Generator<{ tag: string; end: number }> {
+  for (let m = start.exec(html); m; m = start.exec(html)) {
+    const close = html.indexOf(">", m.index);
+    if (close < 0) return;
+    start.lastIndex = close + 1;
+    yield { tag: html.slice(m.index, close + 1), end: close + 1 };
+  }
+};
 const text = (v: unknown, max: number): string | undefined => {
   if (typeof v !== "string" && typeof v !== "number") return undefined;
-  const s = String(v).replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"')
+  const s = stripTags(String(v)).replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"')
     .replace(/&#0?39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
   return s ? s.slice(0, max) : undefined;
 };
@@ -178,19 +215,22 @@ const jsonLdNodes = (html: string): Record<string, unknown>[] => {
     walk(o["@graph"], depth + 1);
     walk(o.mainEntity, depth + 1);
   };
-  const re = /<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
-  for (let m = re.exec(html); m; m = re.exec(html)) {
-    try { walk(JSON.parse(m[1].trim()), 0); } catch { /* an unreadable block is skipped, not guessed */ }
+  const closing = /<\/script>/gi;
+  for (const { tag, end } of openingTags(html, /<script\b/gi)) {
+    if (!/\btype\s*=\s*["']application\/ld\+json["']/i.test(tag)) continue;
+    closing.lastIndex = end;
+    const stop = closing.exec(html);
+    if (!stop) break;
+    try { walk(JSON.parse(html.slice(end, stop.index).trim()), 0); } catch { /* an unreadable block is skipped, not guessed */ }
   }
   return nodes;
 };
 
 const metaTags = (html: string): Record<string, string> => {
   const out: Record<string, string> = {};
-  const re = /<meta\b[^>]*>/gi;
-  for (let m = re.exec(html); m; m = re.exec(html)) {
-    const key = /\b(?:property|name)\s*=\s*["']([^"']+)["']/i.exec(m[0])?.[1]?.toLowerCase();
-    const content = /\bcontent\s*=\s*["']([^"']*)["']/i.exec(m[0])?.[1];
+  for (const { tag } of openingTags(html, /<meta\b/gi)) {
+    const key = /\b(?:property|name)\s*=\s*["']([^"']+)["']/i.exec(tag)?.[1]?.toLowerCase();
+    const content = /\bcontent\s*=\s*["']([^"']*)["']/i.exec(tag)?.[1];
     if (key && content !== undefined && !(key in out)) out[key] = content;
   }
   return out;

@@ -1,3 +1,4 @@
+import OrderProductImage from "@/components/orders/OrderProductImage";
 import { formatKnownPrice } from "@/lib/currency";
 import { orderPaymentMethodLabel } from "@/lib/productPaymentMethods";
 import { useState } from "react";
@@ -341,11 +342,8 @@ const GuestTrack = () => {
                       {result.items.map((item, i) => (
                         <div key={i} className="flex items-center gap-3">
                           {item.product_image ? (
-                            <img loading="lazy" decoding="async"
-                              src={item.product_image}
-                              alt={item.product_name ?? ""}
-                              className="h-12 w-12 rounded-md object-cover border shrink-0"
-                            />
+                            <OrderProductImage image={item.product_image} alt={item.product_name ?? ""}
+                              className="h-12 w-12 rounded-md object-cover border shrink-0" />
                           ) : (
                             <div className="h-12 w-12 rounded-md bg-muted shrink-0" />
                           )}

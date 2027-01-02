@@ -451,3 +451,7 @@
 - [x] Audited both seller forms and all product-form routes: English name, short description, condition/location, seller section and SEO are absent; dimensions are in the sizes panel; variants remain in edit only as requested.
 - [x] Seller edit dropdown offers SYP only even for saved USD products; saved prices/currency remain unchanged until explicitly changed. Platform forms retain both currencies.
 - [x] Verified add/edit as a seller on desktop and phone; 13 currency/shared-field tests passed. No product saved and no publishing performed; installed Android/PWA and owner platform screen were not exercised.
+
+## Private photos for products that are not public (2 Jan 2027)
+- [x] Stage 1: private photo storage, access rule (seller, staff, people with an order for the product), website/app support for opening those photos, clean fallback on the two tracking pages, store deletion covers the private storage. No photo moved; the security finding stays open.
+- [ ] Stage 2 (waits for the owner to publish the website and release the Android update): build and test the automatic mover (hide -> private, publish -> public again, skip files still used by a public product, category, ad or showroom; treat platform products as hidden while the platform marketplace switch is off), then move the photos of the ~263 hidden products and close the finding.

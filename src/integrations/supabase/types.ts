@@ -5872,6 +5872,10 @@ export type Database = {
         Returns: boolean
       }
       can_manage_staff_account: { Args: { _user_id: string }; Returns: boolean }
+      can_view_hidden_product_photo: {
+        Args: { _path: string }
+        Returns: boolean
+      }
       cancel_order: {
         Args: { _order_id: string; _reason: string }
         Returns: undefined

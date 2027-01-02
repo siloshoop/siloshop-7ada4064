@@ -701,6 +701,13 @@
       "when": 1798908294254,
       "tag": "0099_suspended_accounts_lose_chat_actions",
       "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "7",
+      "when": 1798909778627,
+      "tag": "0100_private_hidden_product_photos_access",
+      "breakpoints": true
     }
   ]
 }

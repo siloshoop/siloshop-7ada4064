@@ -1,3 +1,4 @@
+import OrderProductImage from "@/components/orders/OrderProductImage";
 import { formatPrice } from "@/lib/currency";
 import { orderPaymentMethodLabel } from "@/lib/productPaymentMethods";
 import { mergeSavedProductTracking } from "@/lib/liveProductTracking";
@@ -719,11 +720,8 @@ const TrackOrder = () => {
                     {(order.order_items ?? []).map((item, index) => (
                       <Link key={index} to={item.product_id ? `/product/${item.product_id}` : "#"} className="flex gap-4 rounded-md transition-colors hover:bg-muted/50">
                         {item.product_image ? (
-                          <img loading="lazy" decoding="async"
-                            src={item.product_image}
-                            alt={item.product_name ?? ""}
-                            className="w-16 h-16 object-cover rounded"
-                          />
+                          <OrderProductImage image={item.product_image} productId={item.product_id ?? undefined} alt={item.product_name ?? ""}
+                            className="w-16 h-16 object-cover rounded" />
                         ) : (
                           <div className="w-16 h-16 rounded bg-muted flex items-center justify-center">
                             <Package className="h-6 w-6 text-muted-foreground" />
